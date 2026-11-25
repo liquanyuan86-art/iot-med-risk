@@ -155,18 +155,26 @@ def execute_firmware_pipeline(
         wsl_sbom = win_to_wsl_path(sbom_path)
         wsl_grype = win_to_wsl_path(grype_path)
 
-        # Stage 1: Binwalk 解包
-        job.update(status="running", progress=20, stage="步驟 1/3：Binwalk 解包韌體檔案系統...")
-        res1 = run_linux_cmd(f'binwalk -e --directory="{wsl_extract}" "{wsl_bin}"', timeout=180)
+        # Stage 1: Binwalk 遞迴解包（加上 -M 展開多層壓縮與 tar）
+        job.update(status="running", progress=20, stage="步驟 1/3：Binwalk 遞迴解包韌體檔案系統...")
+        res1 = run_linux_cmd(f'binwalk -e -M --directory="{wsl_extract}" "{wsl_bin}"', timeout=180)
         if res1.returncode != 0 and not any(extract_dir.iterdir()):
             raise RuntimeError(f"Binwalk 解包失敗：{res1.stderr.strip() or res1.stdout.strip()}")
 
+        # 自動尋找解包後的 rootfs 目錄（含 var/lib/dpkg/status 或 etc/os-release）
+        scan_root = extract_dir
+        for marker in ("var/lib/dpkg/status", "etc/os-release"):
+            found = list(extract_dir.rglob(marker))
+            if found:
+                scan_root = found[0].parents[len(Path(marker).parts) - 1]
+                break
+        wsl_scan_root = win_to_wsl_path(scan_root)
+
         # Stage 2: Syft 產出 CycloneDX v1.5 SBOM
         job.update(progress=55, stage="步驟 2/3：Anchore Syft 產出 CycloneDX v1.5 SBOM...")
-        res2 = run_linux_cmd(f'syft "dir:{wsl_extract}" -o "cyclonedx-json@1.5={wsl_sbom}"', timeout=120)
+        res2 = run_linux_cmd(f'syft "dir:{wsl_scan_root}" -o "cyclonedx-json@1.5={wsl_sbom}"', timeout=120)
         if res2.returncode != 0 or not sbom_path.exists():
-            # 相容舊版 syft 語法
-            res2 = run_linux_cmd(f'syft "dir:{wsl_extract}" -o "cyclonedx-json={wsl_sbom}"', timeout=120)
+            res2 = run_linux_cmd(f'syft "dir:{wsl_scan_root}" -o "cyclonedx-json={wsl_sbom}"', timeout=120)
             if res2.returncode != 0 or not sbom_path.exists():
                 raise RuntimeError(f"Syft SBOM 產出失敗：{res2.stderr.strip() or res2.stdout.strip()}")
 
