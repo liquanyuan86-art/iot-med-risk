@@ -55,7 +55,7 @@
     <main class="main-content">
       <header class="topbar">
         <nav class="tabs" role="tablist">
-          <button class="tab active" data-tab="ingest">1. 資料匯入 (FC-1)</button>
+          <button class="tab active" data-tab="ingest">1. 資料與韌體匯入 (FC-1)</button>
           <button class="tab" data-tab="report">2. 臨床風險報表 (FC-2)</button>
           <button class="tab" data-tab="remediation">3. 高風險建議與 AI (FC-3)</button>
           <button class="tab" data-tab="diff">4. 前後報告比對 (FC-4)</button>
@@ -64,12 +64,12 @@
 
       <div id="toast" class="toast hidden"></div>
 
-      <!-- 分頁 1：資料匯入 -->
+      <!-- 分頁 1：資料與韌體匯入 -->
       <section id="tab-ingest" class="tab-panel active">
         <div class="card">
-          <h2>批次設備 CVE 清單匯入</h2>
+          <h2>批次設備清單 / 韌體映像檔匯入</h2>
           <p class="desc">
-            上傳醫院 IoT 醫療設備清單（支援 <code>.csv</code> / <code>.json</code>）。首次上傳自動存入 <strong>Report #1（基準報告）</strong>，調整後再次上傳將存入 <strong>Report #2（修補後報告）</strong> 並自動觸發差異比對。
+            支援 <code>.csv</code> / <code>.json</code> 設備清單，以及 <code>.bin</code> 醫療設備韌體檔（後端自動呼叫 WSL2 的 <strong>Binwalk → Syft → Grype</strong> 產出 CycloneDX v1.5 SBOM 並比對 NVD / KEV 漏洞）。
           </p>
 
           <div class="slot-selector">
@@ -78,12 +78,49 @@
             <label><input type="radio" name="slotMode" value="report_2" /> 指定存入 Report #2</label>
           </div>
 
+          <details class="fw-meta-box">
+            <summary>⚙️ 上傳 <code>.bin</code> 韌體時的臨床部署屬性設定（選填，預設為 ICU 內網生命維持設備）</summary>
+            <div class="fw-meta-grid">
+              <label>設備名稱
+                <input type="text" id="fwDeviceName" class="text-input" value="醫療 IoT 韌體設備" />
+              </label>
+              <label>部署科室
+                <input type="text" id="fwDepartment" class="text-input" value="ICU 加護病房" />
+              </label>
+              <label>網路暴露情境（E）
+                <select id="fwExposure" class="select-input">
+                  <option value="Internet_Facing">Internet_Facing（公網暴露 1.15）</option>
+                  <option value="Hospital_VLAN" selected>Hospital_VLAN（醫院內網 1.02）</option>
+                  <option value="Isolated_AirGap">Isolated_AirGap（實體隔離 0.72）</option>
+                </select>
+              </label>
+            </div>
+            <div class="fw-checks">
+              <label><input type="checkbox" id="fwPhi" checked /> 含病患個資 (PHI)</label>
+              <label><input type="checkbox" id="fwTherapy" checked /> 影響給藥/診斷 (Therapy)</label>
+              <label><input type="checkbox" id="fwLife" checked /> 生命維持設備 (LifeSupport)</label>
+              <label><input type="checkbox" id="fwOta" /> 支援安全遠端 OTA 更新</label>
+            </div>
+          </details>
+
           <div id="dropzone" class="dropzone">
             <div class="drop-icon">📂</div>
-            <p class="drop-title">將 CSV 或 JSON 檔案拖曳到此處，或點擊選擇檔案</p>
-            <p class="drop-sub">必填欄位：device_id, device_name, cve_id, cvss_base, network_exposure</p>
-            <input type="file" id="fileInput" accept=".csv,.json" hidden />
+            <p class="drop-title">將 CSV、JSON 或 .bin 韌體檔拖曳到此處，或點擊選擇檔案</p>
+            <p class="drop-sub">CSV/JSON 必填：device_id, device_name, cve_id, cvss_base, network_exposure ｜ .bin 上限 100 MB</p>
+            <input type="file" id="fileInput" accept=".csv,.json,.bin" hidden />
             <button id="btnPickFile" class="btn btn-primary" type="button">選擇檔案上傳</button>
+          </div>
+
+          <!-- 韌體非同步拆解即時進度條 -->
+          <div id="fwProgressBox" class="progress-box hidden">
+            <div class="progress-head">
+              <strong id="fwProgressTitle">正在執行韌體拆解管線...</strong>
+              <span id="fwProgressPct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="fwProgressBar" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div id="fwProgressStage" class="progress-stage">準備中...</div>
           </div>
 
           <div class="formula-note">
@@ -99,13 +136,14 @@
         <div class="panel-header">
           <div>
             <h2 id="reportTitle">臨床加權風險評估報表</h2>
-            <p id="reportMeta" class="muted">請先於「資料匯入」上傳檔案或載入測試集。</p>
+            <p id="reportMeta" class="muted">請先於「資料與韌體匯入」上傳檔案或載入測試集。</p>
           </div>
           <div class="actions">
             <select id="reportSwitch" class="select-input">
               <option value="report_1">檢視 Report #1（基準）</option>
               <option value="report_2">檢視 Report #2（修補後）</option>
             </select>
+            <button id="btnExportSbom" class="btn btn-secondary btn-sm hidden">下載 CycloneDX SBOM</button>
             <button id="btnExportCsv" class="btn btn-outline btn-sm">匯出 CSV</button>
             <button id="btnPrintPdf" class="btn btn-outline btn-sm">列印 PDF</button>
           </div>
@@ -113,7 +151,7 @@
 
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-label">評估設備總數</div>
+            <div class="kpi-label">評估設備 / 弱點總數</div>
             <div class="kpi-value" id="kpiTotal">-</div>
           </div>
           <div class="kpi-card kpi-critical">

@@ -3,7 +3,7 @@ const state = {
   reports: { report_1: null, report_2: null },
   diff: null,
   chart: null,
-  simulatedFixes: {}, // { device_id: "airgap" | "patch" }
+  simulatedFixes: {},
 };
 
 function showToast(msg) {
@@ -11,7 +11,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.remove("hidden");
   clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
+  window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 4000);
 }
 
 function switchTab(tabName) {
@@ -23,7 +23,7 @@ async function refreshStatus() {
   const res = await fetch("/api/v1/status");
   const data = await res.json();
 
-  const updateQueue = (elId, meta, label) => {
+  const updateQueue = (elId, meta) => {
     const el = document.getElementById(elId);
     const dot = el.querySelector(".dot");
     const sub = el.querySelector(".queue-sub");
@@ -35,8 +35,8 @@ async function refreshStatus() {
       sub.textContent = "尚未匯入";
     }
   };
-  updateQueue("statusR1", data.report_1_meta, "Report #1");
-  updateQueue("statusR2", data.report_2_meta, "Report #2");
+  updateQueue("statusR1", data.report_1_meta);
+  updateQueue("statusR2", data.report_2_meta);
 
   const auditEl = document.getElementById("auditList");
   if (data.audit_logs && data.audit_logs.length > 0) {
@@ -52,6 +52,7 @@ function renderReport(report) {
   if (!report) return;
   document.getElementById("reportTitle").textContent = `${report.slot_label} — 臨床加權風險報表`;
   document.getElementById("reportMeta").textContent = `來源檔案：${report.filename} ｜ 評估時間：${report.created_at}`;
+  document.getElementById("btnExportSbom").classList.toggle("hidden", !report.has_sbom);
 
   const s = report.summary;
   document.getElementById("kpiTotal").textContent = s.total_devices;
@@ -74,7 +75,7 @@ function renderChart(counts) {
       labels: ["Critical (9.0-10.0)", "High (7.0-8.9)", "Medium (4.0-6.9)", "Low (0.1-3.9)", "None (0.0)"],
       datasets: [
         {
-          label: "設備數量",
+          label: "設備 / 弱點數量",
           data: [counts.Critical, counts.High, counts.Medium, counts.Low, counts.None],
           backgroundColor: ["#dc2626", "#ea580c", "#d97706", "#16a34a", "#94a3b8"],
           borderRadius: 6,
@@ -96,8 +97,8 @@ function renderReportTable(devices) {
   const filtered = devices.filter((d) => {
     if (sev !== "ALL" && d.severity_level !== sev) return false;
     if (!kw) return true;
-    return [d.device_id, d.device_name, d.department, d.cve_id].some((v) =>
-      String(v).toLowerCase().includes(kw)
+    return [d.device_id, d.device_name, d.department, d.cve_id, d.pkg_name].some((v) =>
+      String(v || "").toLowerCase().includes(kw)
     );
   });
 
@@ -225,9 +226,39 @@ async function handleUploadResponse(payload) {
     showToast(`已存入 ${payload.report.slot_label}，並自動完成前後報告比對！`);
     switchTab("diff");
   } else {
-    showToast(`已存入 ${payload.report.slot_label}（共 ${payload.report.summary.total_devices} 台設備）`);
+    showToast(`已存入 ${payload.report.slot_label}（共 ${payload.report.summary.total_devices} 筆紀錄）`);
     switchTab("report");
   }
+}
+
+async function pollFirmwareJob(jobId) {
+  const box = document.getElementById("fwProgressBox");
+  const bar = document.getElementById("fwProgressBar");
+  const pct = document.getElementById("fwProgressPct");
+  const stage = document.getElementById("fwProgressStage");
+  box.classList.remove("hidden");
+
+  const timer = setInterval(async () => {
+    try {
+      const res = await fetch(`/api/v1/ingest/jobs/${jobId}`);
+      const job = await res.json();
+      bar.style.width = `${job.progress}%`;
+      pct.textContent = `${job.progress}%`;
+      stage.textContent = job.stage;
+
+      if (job.status === "completed") {
+        clearInterval(timer);
+        setTimeout(() => box.classList.add("hidden"), 1200);
+        await handleUploadResponse(job.result);
+      } else if (job.status === "failed") {
+        clearInterval(timer);
+        showToast(`韌體拆解失敗：${job.error || job.stage}`);
+      }
+    } catch (err) {
+      clearInterval(timer);
+      showToast(`進度查詢異常：${err.message}`);
+    }
+  }, 1200);
 }
 
 async function uploadFile(file) {
@@ -235,10 +266,23 @@ async function uploadFile(file) {
   const fd = new FormData();
   fd.append("file", file);
   fd.append("slot", slot);
+  fd.append("device_name", document.getElementById("fwDeviceName").value.trim() || "醫療 IoT 韌體設備");
+  fd.append("department", document.getElementById("fwDepartment").value.trim() || "ICU 加護病房");
+  fd.append("network_exposure", document.getElementById("fwExposure").value);
+  fd.append("phi", document.getElementById("fwPhi").checked ? "1" : "0");
+  fd.append("therapy", document.getElementById("fwTherapy").checked ? "1" : "0");
+  fd.append("life_support", document.getElementById("fwLife").checked ? "1" : "0");
+  fd.append("ota_capable", document.getElementById("fwOta").checked ? "1" : "0");
+
   const res = await fetch("/api/v1/ingest/upload", { method: "POST", body: fd });
   const data = await res.json();
   if (!res.ok) {
     showToast(`上傳失敗：${data.detail || "格式錯誤"}`);
+    return;
+  }
+  if (data.is_async && data.job_id) {
+    showToast(`已開始非同步拆解 ${file.name}（Binwalk → Syft → Grype）`);
+    pollFirmwareJob(data.job_id);
     return;
   }
   await handleUploadResponse(data);
@@ -316,6 +360,10 @@ document.getElementById("severityFilter").addEventListener("change", () => {
 document.getElementById("btnExportCsv").addEventListener("click", () => {
   if (!state.reports[state.activeReportId]) return showToast("尚未載入報表");
   window.location.href = `/api/v1/reports/${state.activeReportId}/export`;
+});
+document.getElementById("btnExportSbom").addEventListener("click", () => {
+  if (!state.reports[state.activeReportId]) return showToast("尚未載入報表");
+  window.location.href = `/api/v1/reports/${state.activeReportId}/sbom`;
 });
 document.getElementById("btnPrintPdf").addEventListener("click", () => window.print());
 

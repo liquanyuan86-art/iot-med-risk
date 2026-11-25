@@ -152,7 +152,38 @@ body {
   font-size: 14px;
   background: #fff;
 }
-.text-input { min-width: 240px; flex: 1; max-width: 360px; }
+.text-input { min-width: 200px; flex: 1; }
+
+/* Firmware metadata & progress */
+.fw-meta-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.fw-meta-box summary { cursor: pointer; font-weight: 600; color: #334155; }
+.fw-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.fw-meta-grid label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; color: #475569; }
+.fw-checks { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+
+.progress-box {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #f0f9ff;
+  border: 1px solid #7dd3fc;
+}
+.progress-head { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: #0c4a6e; }
+.progress-track { height: 10px; background: #e0f2fe; border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
+.progress-stage { margin-top: 8px; font-size: 13px; color: #0369a1; }
 
 /* Dropzone */
 .slot-selector { display: flex; gap: 18px; flex-wrap: wrap; margin: 16px 0; font-size: 14px; }
@@ -181,12 +212,7 @@ body {
 
 /* KPI */
 .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 18px; }
-.kpi-card {
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px;
-}
+.kpi-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
 .kpi-label { font-size: 13px; color: var(--muted); }
 .kpi-value { font-size: 28px; font-weight: 700; margin-top: 4px; }
 .kpi-critical .kpi-value { color: var(--critical); }
@@ -251,6 +277,7 @@ th { background: #f8fafc; font-weight: 600; color: #334155; white-space: nowrap;
   font-size: 14px;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
   z-index: 99;
+  max-width: 480px;
 }
 .hidden { display: none !important; }
 

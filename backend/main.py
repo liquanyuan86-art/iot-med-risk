@@ -3,23 +3,27 @@ from __future__ import annotations
 import csv
 import io
 import json
+import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.ai_advisor import generate_ai_comparison, generate_ai_remediation
+from backend.firmware_pipeline import FIRMWARE_JOBS, execute_firmware_pipeline
 from backend.risk_engine import REQUIRED_FIELDS, diff_reports, evaluate_dataset
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR / "frontend"
 SAMPLE_DIR = BASE_DIR / "sample_data"
+WORK_DIR = BASE_DIR / "firmware_jobs"
+WORK_DIR.mkdir(exist_ok=True)
 
-app = FastAPI(title="IoT 醫療設備資安風險評估系統 API", version="1.0.0")
+app = FastAPI(title="IoT 醫療設備資安風險評估系統 API", version="1.1.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -28,7 +32,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 記憶體報告佇列（Report #1 基準報告、Report #2 修補後報告）與操作稽核日誌
 STATE: dict[str, Any] = {
     "report_1": None,
     "report_2": None,
@@ -78,7 +81,12 @@ def parse_json_bytes(raw: bytes) -> list[dict[str, Any]]:
     return data
 
 
-def store_report(records: list[dict[str, Any]], filename: str, slot: str = "auto") -> dict[str, Any]:
+def store_report(
+    records: list[dict[str, Any]],
+    filename: str,
+    slot: str = "auto",
+    sbom_path: str | None = None,
+) -> dict[str, Any]:
     result = evaluate_dataset(records)
     if slot == "report_1" or (slot == "auto" and STATE["report_1"] is None):
         assigned = "report_1"
@@ -90,6 +98,8 @@ def store_report(records: list[dict[str, Any]], filename: str, slot: str = "auto
         "slot_label": "Report #1（基準報告）" if assigned == "report_1" else "Report #2（修補後報告）",
         "filename": filename,
         "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "has_sbom": bool(sbom_path),
+        "sbom_path": sbom_path,
         **result,
     }
     STATE[assigned] = report_obj
@@ -97,7 +107,7 @@ def store_report(records: list[dict[str, Any]], filename: str, slot: str = "auto
 
     payload: dict[str, Any] = {
         "assigned_slot": assigned,
-        "report": report_obj,
+        "report": {k: v for k, v in report_obj.items() if k != "sbom_path"},
         "has_diff": STATE["report_1"] is not None and STATE["report_2"] is not None,
     }
     if payload["has_diff"]:
@@ -114,6 +124,7 @@ def get_status() -> dict[str, Any]:
             {
                 "filename": STATE["report_1"]["filename"],
                 "created_at": STATE["report_1"]["created_at"],
+                "has_sbom": STATE["report_1"].get("has_sbom", False),
                 "summary": STATE["report_1"]["summary"],
             }
             if STATE["report_1"]
@@ -123,6 +134,7 @@ def get_status() -> dict[str, Any]:
             {
                 "filename": STATE["report_2"]["filename"],
                 "created_at": STATE["report_2"]["created_at"],
+                "has_sbom": STATE["report_2"].get("has_sbom", False),
                 "summary": STATE["report_2"]["summary"],
             }
             if STATE["report_2"]
@@ -134,19 +146,77 @@ def get_status() -> dict[str, Any]:
 
 @app.post("/api/v1/ingest/upload")
 async def upload_file(
+    background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     slot: str = Form("auto"),
+    device_name: str = Form("醫療 IoT 韌體設備"),
+    department: str = Form("ICU 加護病房"),
+    network_exposure: str = Form("Hospital_VLAN"),
+    phi: int = Form(1),
+    therapy: int = Form(1),
+    life_support: int = Form(1),
+    ota_capable: int = Form(0),
 ) -> dict[str, Any]:
     raw = await file.read()
     name = file.filename or "uploaded.csv"
     lower = name.lower()
+
     if lower.endswith(".csv"):
         records = parse_csv_bytes(raw)
-    elif lower.endswith(".json"):
+        return store_report(records, name, slot=slot)
+    if lower.endswith(".json"):
         records = parse_json_bytes(raw)
-    else:
-        raise HTTPException(status_code=400, detail="目前核心開發階段支援 .csv 與 .json 設備清單。")
-    return store_report(records, name, slot=slot)
+        return store_report(records, name, slot=slot)
+    if lower.endswith(".bin"):
+        if len(raw) > 100 * 1024 * 1024:
+            raise HTTPException(status_code=400, detail="單一 .bin 韌體映像檔上限為 100 MB。")
+        job_id = uuid.uuid4().hex[:12]
+        job_dir = WORK_DIR / job_id
+        job_dir.mkdir(parents=True, exist_ok=True)
+        bin_path = job_dir / Path(name).name
+        bin_path.write_bytes(raw)
+
+        FIRMWARE_JOBS[job_id] = {
+            "job_id": job_id,
+            "filename": Path(name).name,
+            "status": "queued",
+            "progress": 5,
+            "stage": "已接收韌體檔，排程進入 Binwalk 拆解管線...",
+            "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "result": None,
+            "error": None,
+        }
+        device_meta = {
+            "device_id": f"FW-{job_id[:4].upper()}",
+            "device_name": device_name,
+            "department": department,
+            "network_exposure": network_exposure,
+            "phi": phi,
+            "therapy": therapy,
+            "life_support": life_support,
+            "ota_capable": ota_capable,
+        }
+        log_audit("FIRMWARE_JOB_START", f"{name} (job={job_id})")
+        background_tasks.add_task(
+            execute_firmware_pipeline,
+            job_id,
+            bin_path,
+            job_dir,
+            device_meta,
+            slot,
+            store_report,
+        )
+        return {"is_async": True, "job_id": job_id, "job": FIRMWARE_JOBS[job_id]}
+
+    raise HTTPException(status_code=400, detail="僅支援 .csv、.json 設備清單或 .bin 韌體映像檔。")
+
+
+@app.get("/api/v1/ingest/jobs/{job_id}")
+def get_firmware_job(job_id: str) -> dict[str, Any]:
+    job = FIRMWARE_JOBS.get(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="找不到指定的韌體拆解任務。")
+    return job
 
 
 @app.post("/api/v1/ingest/sample/{sample_name}")
@@ -178,7 +248,7 @@ def get_report(report_id: str) -> dict[str, Any]:
     report = STATE.get(report_id)
     if not report:
         raise HTTPException(status_code=404, detail=f"尚未建立 {report_id}。")
-    return report
+    return {k: v for k, v in report.items() if k != "sbom_path"}
 
 
 @app.get("/api/v1/reports/diff/compare")
@@ -211,6 +281,18 @@ def export_report_csv(report_id: str) -> StreamingResponse:
     )
 
 
+@app.get("/api/v1/reports/{report_id}/sbom")
+def export_report_sbom(report_id: str) -> FileResponse:
+    report = STATE.get(report_id)
+    if not report or not report.get("sbom_path"):
+        raise HTTPException(status_code=404, detail="此份報表不是由 .bin 韌體拆解產生，尚無 CycloneDX SBOM。")
+    sbom_file = Path(report["sbom_path"])
+    if not sbom_file.exists():
+        raise HTTPException(status_code=404, detail="找不到 SBOM 檔案。")
+    log_audit("EXPORT_SBOM", report_id)
+    return FileResponse(sbom_file, media_type="application/json", filename=f"{report_id}_cyclonedx_sbom.json")
+
+
 @app.post("/api/v1/llm/remediate/{report_id}")
 def ai_remediate(report_id: str) -> dict[str, Any]:
     report = STATE.get(report_id)
@@ -239,7 +321,6 @@ def ai_compare() -> dict[str, Any]:
         raise HTTPException(status_code=500, detail=f"AI 比對分析失敗：{exc}") from exc
 
 
-# 掛載靜態前端檔案，瀏覽器直接開 http://127.0.0.1:8000 即可使用
 app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
 
 

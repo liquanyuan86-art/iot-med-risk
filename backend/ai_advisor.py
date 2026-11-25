@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import re
+import time
 from typing import Any
 
 from dotenv import load_dotenv
@@ -24,11 +25,29 @@ def sanitize_text(text: str) -> str:
 
 
 def _get_client() -> tuple[genai.Client, str]:
+    load_dotenv(override=True)
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("尚未設定 GEMINI_API_KEY，請確認專案根目錄的 .env 檔案。")
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash-lite").strip() or "gemini-2.5-flash-lite"
+    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
     return genai.Client(api_key=api_key), model
+
+
+def _call_with_retry(prompt: str, max_retries: int = 3) -> tuple[str, str]:
+    """遇到 503 伺服器暫時尖峰時自動等待重試，提升 Demo 穩定度。"""
+    client, model = _get_client()
+    last_err: Exception | None = None
+    for attempt in range(max_retries):
+        try:
+            response = client.models.generate_content(model=model, contents=prompt)
+            return (response.text or "模型未回傳內容。"), model
+        except Exception as exc:
+            last_err = exc
+            if "503" in str(exc) and attempt < max_retries - 1:
+                time.sleep(2 * (attempt + 1))
+                continue
+            raise
+    raise RuntimeError(str(last_err))
 
 
 def generate_ai_remediation(high_risk_devices: list[dict[str, Any]]) -> dict[str, Any]:
@@ -55,9 +74,8 @@ def generate_ai_remediation(high_risk_devices: list[dict[str, Any]]) -> dict[str
         "請用條列式回答，語氣專業清楚，不超過 450 字。"
     )
 
-    client, model = _get_client()
-    response = client.models.generate_content(model=model, contents=prompt)
-    return {"model": model, "sanitized": True, "text": response.text or "模型未回傳內容。"}
+    text, model = _call_with_retry(prompt)
+    return {"model": model, "sanitized": True, "text": text}
 
 
 def generate_ai_comparison(diff_result: dict[str, Any]) -> dict[str, Any]:
@@ -67,7 +85,7 @@ def generate_ai_comparison(diff_result: dict[str, Any]) -> dict[str, Any]:
 
     if summary["is_identical"]:
         return {
-            "model": os.getenv("GEMINI_MODEL", "gemini-2.5-flash-lite"),
+            "model": os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
             "sanitized": True,
             "text": "兩份報表內容完全一致（0 台設備變動，平均 Delta Score = 0.0），尚未偵測到任何網路隔離或韌體修補改善。建議先依「高風險修改建議」調整設備設定或更新狀態後，再重新匯入 Report #2 進行驗證。",
         }
@@ -94,6 +112,5 @@ def generate_ai_comparison(diff_result: dict[str, Any]) -> dict[str, Any]:
         "請用條列式回答，不超過 450 字。"
     )
 
-    client, model = _get_client()
-    response = client.models.generate_content(model=model, contents=prompt)
-    return {"model": model, "sanitized": True, "text": response.text or "模型未回傳內容。"}
+    text, model = _call_with_retry(prompt)
+    return {"model": model, "sanitized": True, "text": text}
