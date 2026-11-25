@@ -1,0 +1,13 @@
+device_id,device_name,department,udi_di,pkg_name,cve_id,cvss_base,network_exposure,in_kev,phi,therapy,life_support,ota_capable,is_patched
+DEV-ICU-001,ICU 呼吸器 Ventilator V800,ICU 加護病房,00884838001001,vxworks-ipnet 6.9,CVE-2019-12256,9.8,Internet_Facing,1,1,1,1,0,0
+DEV-ICU-002,智慧輸液幫浦 Infusion Pump X3,ICU 加護病房,00884838001002,openssl 1.0.2k,CVE-2021-3449,7.5,Hospital_VLAN,1,1,1,1,0,0
+DEV-OR-003,手術室麻醉工作站 Anesthesia A5,手術室,00884838001003,busybox 1.27,CVE-2021-42374,7.8,Hospital_VLAN,0,1,1,1,0,0
+DEV-ICU-004,多參數生理監視器 Monitor M9,ICU 加護病房,00884838001004,treck-tcpip 6.0,CVE-2020-11896,9.8,Hospital_VLAN,1,1,1,0,1,0
+DEV-RAD-005,Orthanc DICOM PACS 伺服器,放射科,00884838001005,orthanc 1.9.7,CVE-2023-33466,8.8,Internet_Facing,0,1,1,0,1,0
+DEV-DIA-006,血液透析機 Dialysis D200,血液透析室,00884838001006,linux-kernel 4.9,CVE-2022-0847,7.8,Hospital_VLAN,1,1,1,1,0,0
+DEV-LAB-007,全自動生化檢驗分析儀 LabPro 500,臨床檢驗科,00884838001007,openssh 7.4,CVE-2023-38408,8.1,Hospital_VLAN,0,1,1,0,1,0
+DEV-WARD-008,無線心電圖遙測發射器 ECG-W2,一般病房,00884838001008,bluez 5.50,CVE-2020-24490,6.5,Hospital_VLAN,0,1,0,0,1,0
+DEV-RAD-009,行動式數位 X 光機 MobileXR,放射科,00884838001009,smb-server 3.6,CVE-2017-0144,8.1,Hospital_VLAN,1,1,0,0,0,0
+DEV-ER-010,急診電擊去顫器 DefibPro,急診室,00884838001010,mbedtls 2.16,CVE-2021-43666,5.3,Isolated_AirGap,0,0,1,1,0,0
+DEV-WARD-011,病床智慧呼叫閘道器 CallGW,一般病房,00884838001011,nginx 1.18,CVE-2021-23017,6.1,Hospital_VLAN,0,0,0,0,1,0
+DEV-LAB-012,疫苗冷鏈溫控感測器 TempIoT,臨床檢驗科,00884838001012,lwip 2.1.2,CVE-2020-22283,4.3,Isolated_AirGap,0,0,0,0,1,0

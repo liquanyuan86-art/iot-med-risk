@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IoT 醫療設備資安風險評估系統 | 第17組</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <!-- 左側固定導覽列 -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">IoMT Security</div>
+        <h1>醫療設備資安風險評估</h1>
+        <p class="subtitle">輔仁大學專題第 17 組 · 統一工作站</p>
+      </div>
+
+      <div class="panel-box">
+        <h3>報告佇列狀態</h3>
+        <div class="queue-item" id="statusR1">
+          <span class="dot dot-idle"></span>
+          <div>
+            <div class="queue-title">Report #1（基準報告）</div>
+            <div class="queue-sub">尚未匯入</div>
+          </div>
+        </div>
+        <div class="queue-item" id="statusR2">
+          <span class="dot dot-idle"></span>
+          <div>
+            <div class="queue-title">Report #2（修補後報告）</div>
+            <div class="queue-sub">尚未匯入</div>
+          </div>
+        </div>
+        <button id="btnReset" class="btn btn-outline btn-sm full-width">重設報告佇列</button>
+      </div>
+
+      <div class="panel-box">
+        <h3>快速體驗（內建測試集）</h3>
+        <p class="hint">不用手動準備檔案，直接測試完整閉環流程：</p>
+        <button id="btnLoadBefore" class="btn btn-primary btn-sm full-width">1. 載入修改前（Report #1）</button>
+        <button id="btnLoadAfter" class="btn btn-secondary btn-sm full-width">2. 載入修改後（Report #2）</button>
+      </div>
+
+      <div class="panel-box audit-box">
+        <h3>最近操作稽核日誌</h3>
+        <ul id="auditList" class="audit-list">
+          <li class="muted">尚無操作紀錄</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- 右側主操作區 -->
+    <main class="main-content">
+      <header class="topbar">
+        <nav class="tabs" role="tablist">
+          <button class="tab active" data-tab="ingest">1. 資料匯入 (FC-1)</button>
+          <button class="tab" data-tab="report">2. 臨床風險報表 (FC-2)</button>
+          <button class="tab" data-tab="remediation">3. 高風險建議與 AI (FC-3)</button>
+          <button class="tab" data-tab="diff">4. 前後報告比對 (FC-4)</button>
+        </nav>
+      </header>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- 分頁 1：資料匯入 -->
+      <section id="tab-ingest" class="tab-panel active">
+        <div class="card">
+          <h2>批次設備 CVE 清單匯入</h2>
+          <p class="desc">
+            上傳醫院 IoT 醫療設備清單（支援 <code>.csv</code> / <code>.json</code>）。首次上傳自動存入 <strong>Report #1（基準報告）</strong>，調整後再次上傳將存入 <strong>Report #2（修補後報告）</strong> 並自動觸發差異比對。
+          </p>
+
+          <div class="slot-selector">
+            <label><input type="radio" name="slotMode" value="auto" checked /> 自動指派佇列（先 #1 後 #2）</label>
+            <label><input type="radio" name="slotMode" value="report_1" /> 指定存入 Report #1</label>
+            <label><input type="radio" name="slotMode" value="report_2" /> 指定存入 Report #2</label>
+          </div>
+
+          <div id="dropzone" class="dropzone">
+            <div class="drop-icon">📂</div>
+            <p class="drop-title">將 CSV 或 JSON 檔案拖曳到此處，或點擊選擇檔案</p>
+            <p class="drop-sub">必填欄位：device_id, device_name, cve_id, cvss_base, network_exposure</p>
+            <input type="file" id="fileInput" accept=".csv,.json" hidden />
+            <button id="btnPickFile" class="btn btn-primary" type="button">選擇檔案上傳</button>
+          </div>
+
+          <div class="formula-note">
+            <strong>MITRE 臨床加權公式：</strong>
+            <code>Clinical Risk Score = min(10.0, CVSS_Base × E × K × C × O)</code>（四捨五入至小數第 1 位）<br />
+            <span>E：Internet_Facing (1.15) / Hospital_VLAN (1.02) / Isolated_AirGap (0.72) ｜ K：CISA KEV (1.08 / 1.00) ｜ O：OTA (0.92 / 1.05) ｜ 已修補 (is_patched=1) 歸零為 0.0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 分頁 2：臨床風險報表 -->
+      <section id="tab-report" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="reportTitle">臨床加權風險評估報表</h2>
+            <p id="reportMeta" class="muted">請先於「資料匯入」上傳檔案或載入測試集。</p>
+          </div>
+          <div class="actions">
+            <select id="reportSwitch" class="select-input">
+              <option value="report_1">檢視 Report #1（基準）</option>
+              <option value="report_2">檢視 Report #2（修補後）</option>
+            </select>
+            <button id="btnExportCsv" class="btn btn-outline btn-sm">匯出 CSV</button>
+            <button id="btnPrintPdf" class="btn btn-outline btn-sm">列印 PDF</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">評估設備總數</div>
+            <div class="kpi-value" id="kpiTotal">-</div>
+          </div>
+          <div class="kpi-card kpi-critical">
+            <div class="kpi-label">Critical（9.0–10.0）</div>
+            <div class="kpi-value" id="kpiCritical">-</div>
+          </div>
+          <div class="kpi-card kpi-high">
+            <div class="kpi-label">High（7.0–8.9）</div>
+            <div class="kpi-value" id="kpiHigh">-</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">全院平均臨床風險分</div>
+            <div class="kpi-value" id="kpiAvg">-</div>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <h3>風險等級分布統計</h3>
+          <div class="chart-wrap">
+            <canvas id="severityChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-toolbar">
+            <input type="text" id="searchInput" class="text-input" placeholder="搜尋設備編號、名稱、科室或 CVE..." />
+            <select id="severityFilter" class="select-input">
+              <option value="ALL">全部等級</option>
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+              <option value="None">None（已修補）</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>設備 ID</th>
+                  <th>設備名稱</th>
+                  <th>科室</th>
+                  <th>CVE 編號</th>
+                  <th>網路暴露</th>
+                  <th>KEV</th>
+                  <th>CVSS</th>
+                  <th>臨床加權分</th>
+                  <th>風險等級</th>
+                  <th>修補狀態</th>
+                </tr>
+              </thead>
+              <tbody id="reportTableBody">
+                <tr><td colspan="10" class="empty-cell">尚未載入報表資料</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 分頁 3：高風險修改建議與 AI -->
+      <section id="tab-remediation" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>高風險設備具體修改建議（7.0 分以上）</h2>
+            <p class="muted">系統自動篩選 Critical 與 High 設備，提供三段式處方、預估降分與 Gemini AI 優先行動方案。</p>
+          </div>
+          <div class="actions">
+            <button id="btnAiRemediate" class="btn btn-primary">✨ 產生 Gemini AI 改善策略</button>
+            <button id="btnExportSimulated" class="btn btn-secondary">匯出模擬修改後 CSV</button>
+          </div>
+        </div>
+
+        <div id="aiRemediationBox" class="card ai-box hidden">
+          <div class="ai-header">
+            <strong>🤖 Gemini AI 臨床改善建議</strong>
+            <span class="badge badge-info">已通過 SanitizationGateway 去識別化</span>
+          </div>
+          <div id="aiRemediationText" class="ai-body"></div>
+        </div>
+
+        <div id="remediationList" class="remediation-list">
+          <div class="card empty-cell">尚未載入報表資料，請先匯入設備清單。</div>
+        </div>
+      </section>
+
+      <!-- 分頁 4：前後報告差異比對 -->
+      <section id="tab-diff" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>同份資料前後報告差異比對（Report #1 vs. Report #2）</h2>
+            <p class="muted">以 <code>device_id</code> 一對一配對，精準呈現修補前後設定變更、Delta Score 與 AI 改善審查總結。</p>
+          </div>
+          <div class="actions">
+            <button id="btnAiCompare" class="btn btn-primary">✨ 產生 Gemini AI 比對審查</button>
+            <button id="btnExportDiff" class="btn btn-outline btn-sm">匯出差異 CSV</button>
+          </div>
+        </div>
+
+        <div id="diffIdenticalBanner" class="banner-info hidden">
+          ℹ️ 兩份檔案完全一致：<strong>無差異（0 台變動，平均 Delta Score = 0.0）</strong>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">比對設備總數</div>
+            <div class="kpi-value" id="diffTotal">-</div>
+          </div>
+          <div class="kpi-card kpi-good">
+            <div class="kpi-label">已改善台數</div>
+            <div class="kpi-value" id="diffImproved">-</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">無差異台數</div>
+            <div class="kpi-value" id="diffUnchanged">-</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">全院平均分變化</div>
+            <div class="kpi-value" id="diffAvgDelta">-</div>
+          </div>
+        </div>
+
+        <div id="aiCompareBox" class="card ai-box hidden">
+          <div class="ai-header">
+            <strong>🤖 Gemini AI 前後改善審查總結</strong>
+            <span class="badge badge-info">已通過 SanitizationGateway 去識別化</span>
+          </div>
+          <div id="aiCompareText" class="ai-body"></div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>設備 ID</th>
+                  <th>設備名稱</th>
+                  <th>CVE</th>
+                  <th>修改前分數 / 等級</th>
+                  <th>修改後分數 / 等級</th>
+                  <th>Delta Score</th>
+                  <th>比對狀態</th>
+                  <th>具體修改欄位</th>
+                </tr>
+              </thead>
+              <tbody id="diffTableBody">
+                <tr><td colspan="8" class="empty-cell">請先匯入 Report #1 與 Report #2 以檢視差異比對。</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
