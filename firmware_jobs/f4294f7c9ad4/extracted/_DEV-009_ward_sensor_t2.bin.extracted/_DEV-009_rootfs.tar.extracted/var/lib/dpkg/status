@@ -1,0 +1,10 @@
+Package: busybox
+Status: install ok installed
+Priority: optional
+Section: utils
+Installed-Size: 1024
+Maintainer: Medical IoT Build <build@example.org>
+Architecture: amd64
+Version: 1:1.30.1-6
+Description: Tiny utilities for small and embedded systems
+

@@ -1,0 +1,12 @@
+{
+  "device_id": "DEV-001",
+  "udi_di": "00884838012341",
+  "device_name": "ICU 呼吸器 (Ventilator X1)",
+  "department": "ICU 加護病房",
+  "network_exposure": "Internet_Facing",
+  "phi": 1,
+  "therapy": 1,
+  "life_support": 1,
+  "ota_capable": 0,
+  "is_patched": 0
+}

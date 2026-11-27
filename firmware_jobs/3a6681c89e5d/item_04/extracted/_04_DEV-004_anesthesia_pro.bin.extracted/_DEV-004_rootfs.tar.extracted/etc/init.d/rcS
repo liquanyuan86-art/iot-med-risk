@@ -1,0 +1,3 @@
+#!/bin/sh
+# Anesthesia Workstation Init (Air-Gapped)
+/opt/anesthesia/gas_monitor --serial /dev/ttyS0

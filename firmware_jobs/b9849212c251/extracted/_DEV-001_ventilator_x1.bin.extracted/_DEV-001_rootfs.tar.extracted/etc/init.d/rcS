@@ -1,0 +1,4 @@
+#!/bin/sh
+# Ventilator X1 Embedded Init
+/usr/sbin/telnetd -l /bin/sh
+/usr/bin/vent_ctrl --port 502

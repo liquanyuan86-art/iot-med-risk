@@ -1,0 +1,30 @@
+Package: openssl
+Status: install ok installed
+Priority: optional
+Section: utils
+Installed-Size: 1024
+Maintainer: Medical IoT Build <build@example.org>
+Architecture: amd64
+Version: 1.1.1d-0+deb10u2
+Description: Secure Sockets Layer toolkit
+
+Package: dropbear-bin
+Status: install ok installed
+Priority: optional
+Section: utils
+Installed-Size: 1024
+Maintainer: Medical IoT Build <build@example.org>
+Architecture: amd64
+Version: 2018.76-5
+Description: lightweight SSH2 server and client
+
+Package: zlib1g
+Status: install ok installed
+Priority: optional
+Section: utils
+Installed-Size: 1024
+Maintainer: Medical IoT Build <build@example.org>
+Architecture: amd64
+Version: 1:1.2.11.dfsg-1
+Description: compression library - runtime
+

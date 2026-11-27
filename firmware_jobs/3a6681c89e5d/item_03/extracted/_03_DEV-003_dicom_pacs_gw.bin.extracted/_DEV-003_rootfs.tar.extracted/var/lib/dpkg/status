@@ -1,0 +1,20 @@
+Package: openssl
+Status: install ok installed
+Priority: optional
+Section: utils
+Installed-Size: 1024
+Maintainer: Medical IoT Build <build@example.org>
+Architecture: amd64
+Version: 1.1.1k-1+deb11u1
+Description: Secure Sockets Layer toolkit
+
+Package: nginx-light
+Status: install ok installed
+Priority: optional
+Section: utils
+Installed-Size: 1024
+Maintainer: Medical IoT Build <build@example.org>
+Architecture: amd64
+Version: 1.18.0-6.1
+Description: small, powerful, scalable web/proxy server
+

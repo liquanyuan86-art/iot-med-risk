@@ -1,0 +1,3 @@
+#!/bin/sh
+# ECG Monitor E3 (Patched Build)
+/opt/ecg/ecg_service --tls-only

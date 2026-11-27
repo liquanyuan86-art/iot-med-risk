@@ -1,0 +1,12 @@
+{
+  "device_id": "DEV-005",
+  "udi_di": "00884838012345",
+  "device_name": "血液透析機 (Hemodialysis HD-500)",
+  "department": "血液透析室",
+  "network_exposure": "Hospital_VLAN",
+  "phi": 1,
+  "therapy": 1,
+  "life_support": 0,
+  "ota_capable": 1,
+  "is_patched": 0
+}

@@ -1,0 +1,12 @@
+{
+  "device_id": "DEV-003",
+  "udi_di": "00884838012343",
+  "device_name": "放射科 DICOM PACS 閘道器",
+  "department": "放射科",
+  "network_exposure": "Internet_Facing",
+  "phi": 1,
+  "therapy": 1,
+  "life_support": 0,
+  "ota_capable": 1,
+  "is_patched": 0
+}

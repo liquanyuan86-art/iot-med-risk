@@ -1,0 +1,3 @@
+#!/bin/sh
+# Ward Temp/Humidity Sensor
+/opt/sensor/mqtt_pub --interval 60

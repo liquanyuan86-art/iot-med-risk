@@ -1,0 +1,3 @@
+#!/bin/sh
+# Patient Monitor M8 Telemetry
+/opt/monitor/vitals_daemon

@@ -1,0 +1,1714 @@
+{
+  "batch_generated_at": "2026-11-27 21:07:16",
+  "total_firmware_files": 10,
+  "sboms": [
+    {
+      "filename": "01_DEV-001_ventilator_x1.bin",
+      "device_id": "DEV-001",
+      "device_name": "ICU 呼吸器 (Ventilator X1)",
+      "sbom": {
+        "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.5",
+        "serialNumber": "urn:uuid:fe261a3c-5d32-4870-b973-12bb5bfde6e8",
+        "version": 1,
+        "metadata": {
+          "timestamp": "2026-11-27T21:06:41+08:00",
+          "tools": {
+            "components": [
+              {
+                "type": "application",
+                "author": "anchore",
+                "name": "syft",
+                "version": "1.57.2"
+              }
+            ]
+          },
+          "component": {
+            "bom-ref": "8180e1ec30d90cc9",
+            "type": "file",
+            "name": "/mnt/f/iot-med-risk/firmware_jobs/3a6681c89e5d/item_01/extracted/_01_DEV-001_ventilator_x1.bin.extracted/_DEV-001_rootfs.tar.extracted"
+          }
+        },
+        "components": [
+          {
+            "bom-ref": "pkg:deb/debian/busybox@1%3A1.30.1-4?arch=amd64&distro=debian-10&package-id=7452f2db7908c14f",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "busybox",
+            "version": "1:1.30.1-4",
+            "cpe": "cpe:2.3:a:busybox:busybox:1\\:1.30.1-4:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/busybox@1%3A1.30.1-4?arch=amd64&distro=debian-10",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "pkg:deb/debian/libssl1.1@1.1.1d-0%2Bdeb10u3?arch=amd64&distro=debian-10&package-id=786e990a20fbd204",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "libssl1.1",
+            "version": "1.1.1d-0+deb10u3",
+            "cpe": "cpe:2.3:a:libssl1.1:libssl1.1:1.1.1d-0\\+deb10u3:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/libssl1.1@1.1.1d-0%2Bdeb10u3?arch=amd64&distro=debian-10",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "pkg:deb/debian/openssl@1.1.1d-0%2Bdeb10u3?arch=amd64&distro=debian-10&package-id=bac3d21e10be4d65",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "openssl",
+            "version": "1.1.1d-0+deb10u3",
+            "cpe": "cpe:2.3:a:openssl:openssl:1.1.1d-0\\+deb10u3:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/openssl@1.1.1d-0%2Bdeb10u3?arch=amd64&distro=debian-10",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "os:debian@10",
+            "type": "operating-system",
+            "name": "debian",
+            "version": "10",
+            "description": "Debian GNU/Linux 10 (buster)",
+            "swid": {
+              "tagId": "debian",
+              "name": "debian",
+              "version": "10"
+            },
+            "properties": [
+              {
+                "name": "syft:distro:extendedSupport",
+                "value": "false"
+              },
+              {
+                "name": "syft:distro:id",
+                "value": "debian"
+              },
+              {
+                "name": "syft:distro:prettyName",
+                "value": "Debian GNU/Linux 10 (buster)"
+              },
+              {
+                "name": "syft:distro:versionCodename",
+                "value": "buster"
+              },
+              {
+                "name": "syft:distro:versionID",
+                "value": "10"
+              }
+            ]
+          },
+          {
+            "bom-ref": "3e140e9b56072de1",
+            "type": "file",
+            "name": "/var/lib/dpkg/status",
+            "hashes": [
+              {
+                "alg": "SHA-1",
+                "content": "25363a31219733c2c2eaf8de2fbc283312f64324"
+              },
+              {
+                "alg": "SHA-256",
+                "content": "b9aef3a76dd7894c0c74ef284e70374e42ace641c002a7df4212da226f4d2f68"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "filename": "02_DEV-002_infusion_pump_s2.bin",
+      "device_id": "DEV-002",
+      "device_name": "智慧輸液幫浦 (Infusion Pump S2)",
+      "sbom": {
+        "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.5",
+        "serialNumber": "urn:uuid:57285a98-60f9-4055-9017-6e56a2874595",
+        "version": 1,
+        "metadata": {
+          "timestamp": "2026-11-27T21:06:46+08:00",
+          "tools": {
+            "components": [
+              {
+                "type": "application",
+                "author": "anchore",
+                "name": "syft",
+                "version": "1.57.2"
+              }
+            ]
+          },
+          "component": {
+            "bom-ref": "2a9efbf056b35c73",
+            "type": "file",
+            "name": "/mnt/f/iot-med-risk/firmware_jobs/3a6681c89e5d/item_02/extracted/_02_DEV-002_infusion_pump_s2.bin.extracted/_DEV-002_rootfs.tar.extracted"
+          }
+        },
+        "components": [
+          {
+            "bom-ref": "pkg:deb/debian/dropbear-bin@2018.76-5?arch=amd64&distro=debian-10&package-id=94d58e0e460f452b",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "dropbear-bin",
+            "version": "2018.76-5",
+            "cpe": "cpe:2.3:a:dropbear-bin:dropbear-bin:2018.76-5:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/dropbear-bin@2018.76-5?arch=amd64&distro=debian-10",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dropbear-bin:dropbear_bin:2018.76-5:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dropbear_bin:dropbear-bin:2018.76-5:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dropbear_bin:dropbear_bin:2018.76-5:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dropbear:dropbear-bin:2018.76-5:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dropbear:dropbear_bin:2018.76-5:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "pkg:deb/debian/openssl@1.1.1d-0%2Bdeb10u2?arch=amd64&distro=debian-10&package-id=ed3de509d6493ec9",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "openssl",
+            "version": "1.1.1d-0+deb10u2",
+            "cpe": "cpe:2.3:a:openssl:openssl:1.1.1d-0\\+deb10u2:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/openssl@1.1.1d-0%2Bdeb10u2?arch=amd64&distro=debian-10",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "pkg:deb/debian/zlib1g@1%3A1.2.11.dfsg-1?arch=amd64&distro=debian-10&package-id=1b3591a014e1ad36",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "zlib1g",
+            "version": "1:1.2.11.dfsg-1",
+            "cpe": "cpe:2.3:a:zlib1g:zlib1g:1\\:1.2.11.dfsg-1:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/zlib1g@1%3A1.2.11.dfsg-1?arch=amd64&distro=debian-10",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "os:debian@10",
+            "type": "operating-system",
+            "name": "debian",
+            "version": "10",
+            "description": "Debian GNU/Linux 10 (buster)",
+            "swid": {
+              "tagId": "debian",
+              "name": "debian",
+              "version": "10"
+            },
+            "properties": [
+              {
+                "name": "syft:distro:extendedSupport",
+                "value": "false"
+              },
+              {
+                "name": "syft:distro:id",
+                "value": "debian"
+              },
+              {
+                "name": "syft:distro:prettyName",
+                "value": "Debian GNU/Linux 10 (buster)"
+              },
+              {
+                "name": "syft:distro:versionCodename",
+                "value": "buster"
+              },
+              {
+                "name": "syft:distro:versionID",
+                "value": "10"
+              }
+            ]
+          },
+          {
+            "bom-ref": "3e140e9b56072de1",
+            "type": "file",
+            "name": "/var/lib/dpkg/status",
+            "hashes": [
+              {
+                "alg": "SHA-1",
+                "content": "ba693f70269ace2f9a473785bf243f329ca1581e"
+              },
+              {
+                "alg": "SHA-256",
+                "content": "186c6dfd22f1820e121b6bb39a8e709bdec606d7c28456380896243368ce2560"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "filename": "03_DEV-003_dicom_pacs_gw.bin",
+      "device_id": "DEV-003",
+      "device_name": "放射科 DICOM PACS 閘道器",
+      "sbom": {
+        "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.5",
+        "serialNumber": "urn:uuid:0b7bef39-cf13-4aa8-ad34-483f33a034e7",
+        "version": 1,
+        "metadata": {
+          "timestamp": "2026-11-27T21:06:49+08:00",
+          "tools": {
+            "components": [
+              {
+                "type": "application",
+                "author": "anchore",
+                "name": "syft",
+                "version": "1.57.2"
+              }
+            ]
+          },
+          "component": {
+            "bom-ref": "9b4fcd091da9e6a8",
+            "type": "file",
+            "name": "/mnt/f/iot-med-risk/firmware_jobs/3a6681c89e5d/item_03/extracted/_03_DEV-003_dicom_pacs_gw.bin.extracted/_DEV-003_rootfs.tar.extracted"
+          }
+        },
+        "components": [
+          {
+            "bom-ref": "pkg:maven/org.hospital/dicom-gw@1.0?package-id=f8e48ee06cdc5b7b",
+            "type": "library",
+            "name": "dicom-gw",
+            "version": "1.0",
+            "cpe": "cpe:2.3:a:org.hospital:dicom-gw:1.0:*:*:*:*:*:*:*",
+            "purl": "pkg:maven/org.hospital/dicom-gw@1.0",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "java-pom-cataloger"
+              },
+              {
+                "name": "syft:package:language",
+                "value": "java"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "java-archive"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "java-archive"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:org.hospital:dicom_gw:1.0:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dicom-gw:dicom-gw:1.0:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dicom-gw:dicom_gw:1.0:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dicom_gw:dicom-gw:1.0:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dicom_gw:dicom_gw:1.0:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:hospital:dicom-gw:1.0:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:hospital:dicom_gw:1.0:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dicom:dicom-gw:1.0:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dicom:dicom_gw:1.0:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/opt/pacs/pom.xml"
+              }
+            ]
+          },
+          {
+            "bom-ref": "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1?package-id=de7e1b9c36066831",
+            "type": "library",
+            "group": "org.apache.logging.log4j",
+            "name": "log4j-core",
+            "version": "2.14.1",
+            "cpe": "cpe:2.3:a:apache:log4j-core:2.14.1:*:*:*:*:*:*:*",
+            "purl": "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "java-pom-cataloger"
+              },
+              {
+                "name": "syft:package:language",
+                "value": "java"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "java-archive"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "java-archive"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:apache:log4j_core:2.14.1:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:apache:log4j:2.14.1:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/opt/pacs/pom.xml"
+              },
+              {
+                "name": "syft:metadata:-:artifactID",
+                "value": "log4j-core"
+              },
+              {
+                "name": "syft:metadata:-:groupID",
+                "value": "org.apache.logging.log4j"
+              }
+            ]
+          },
+          {
+            "bom-ref": "pkg:deb/debian/nginx-light@1.18.0-6.1?arch=amd64&distro=debian-11&package-id=e5c8a47ebefb7d54",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "nginx-light",
+            "version": "1.18.0-6.1",
+            "cpe": "cpe:2.3:a:nginx-light:nginx-light:1.18.0-6.1:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/nginx-light@1.18.0-6.1?arch=amd64&distro=debian-11",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:nginx-light:nginx_light:1.18.0-6.1:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:nginx_light:nginx-light:1.18.0-6.1:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:nginx_light:nginx_light:1.18.0-6.1:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:nginx:nginx-light:1.18.0-6.1:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:nginx:nginx_light:1.18.0-6.1:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "pkg:deb/debian/openssl@1.1.1k-1%2Bdeb11u1?arch=amd64&distro=debian-11&package-id=ba0273d44d49223e",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "openssl",
+            "version": "1.1.1k-1+deb11u1",
+            "cpe": "cpe:2.3:a:openssl:openssl:1.1.1k-1\\+deb11u1:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/openssl@1.1.1k-1%2Bdeb11u1?arch=amd64&distro=debian-11",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "os:debian@11",
+            "type": "operating-system",
+            "name": "debian",
+            "version": "11",
+            "description": "Debian GNU/Linux 11 (bullseye)",
+            "swid": {
+              "tagId": "debian",
+              "name": "debian",
+              "version": "11"
+            },
+            "properties": [
+              {
+                "name": "syft:distro:extendedSupport",
+                "value": "false"
+              },
+              {
+                "name": "syft:distro:id",
+                "value": "debian"
+              },
+              {
+                "name": "syft:distro:prettyName",
+                "value": "Debian GNU/Linux 11 (bullseye)"
+              },
+              {
+                "name": "syft:distro:versionCodename",
+                "value": "bullseye"
+              },
+              {
+                "name": "syft:distro:versionID",
+                "value": "11"
+              }
+            ]
+          },
+          {
+            "bom-ref": "e1c9755be858ba85",
+            "type": "file",
+            "name": "/opt/pacs/pom.xml",
+            "hashes": [
+              {
+                "alg": "SHA-1",
+                "content": "d6c6bd50f966cd74e2c02db0402b1fde92f43d9c"
+              },
+              {
+                "alg": "SHA-256",
+                "content": "7178b1ab1b5c04e6dc00641f7d454cbb54dde9dac66ece84bffe1d5882cef5a7"
+              }
+            ]
+          },
+          {
+            "bom-ref": "3e140e9b56072de1",
+            "type": "file",
+            "name": "/var/lib/dpkg/status",
+            "hashes": [
+              {
+                "alg": "SHA-1",
+                "content": "52105585fb7cd7ce059e56fe5f23018a56118b6a"
+              },
+              {
+                "alg": "SHA-256",
+                "content": "737cebc948c332df11317dc5b89a2180aaa5e2034f79ee42569487f6cee93ecb"
+              }
+            ]
+          }
+        ],
+        "dependencies": [
+          {
+            "ref": "pkg:maven/org.hospital/dicom-gw@1.0?package-id=f8e48ee06cdc5b7b",
+            "dependsOn": [
+              "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1?package-id=de7e1b9c36066831"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "filename": "04_DEV-004_anesthesia_pro.bin",
+      "device_id": "DEV-004",
+      "device_name": "手術室麻醉工作站 (Anesthesia Pro)",
+      "sbom": {
+        "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.5",
+        "serialNumber": "urn:uuid:c5915b36-b618-4a39-b58e-ee37eff648b6",
+        "version": 1,
+        "metadata": {
+          "timestamp": "2026-11-27T21:06:53+08:00",
+          "tools": {
+            "components": [
+              {
+                "type": "application",
+                "author": "anchore",
+                "name": "syft",
+                "version": "1.57.2"
+              }
+            ]
+          },
+          "component": {
+            "bom-ref": "3ebaa0f89200bc1e",
+            "type": "file",
+            "name": "/mnt/f/iot-med-risk/firmware_jobs/3a6681c89e5d/item_04/extracted/_04_DEV-004_anesthesia_pro.bin.extracted/_DEV-004_rootfs.tar.extracted"
+          }
+        },
+        "components": [
+          {
+            "bom-ref": "pkg:deb/debian/libssl1.1@1.1.1k-1?arch=amd64&distro=debian-11&package-id=6434c411651e1223",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "libssl1.1",
+            "version": "1.1.1k-1",
+            "cpe": "cpe:2.3:a:libssl1.1:libssl1.1:1.1.1k-1:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/libssl1.1@1.1.1k-1?arch=amd64&distro=debian-11",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "pkg:deb/debian/openssl@1.1.1k-1?arch=amd64&distro=debian-11&package-id=8c4490189d653590",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "openssl",
+            "version": "1.1.1k-1",
+            "cpe": "cpe:2.3:a:openssl:openssl:1.1.1k-1:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/openssl@1.1.1k-1?arch=amd64&distro=debian-11",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "pkg:deb/debian/sqlite3@3.34.1-3?arch=amd64&distro=debian-11&package-id=2aaea8eb62f04dbe",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "sqlite3",
+            "version": "3.34.1-3",
+            "cpe": "cpe:2.3:a:sqlite3:sqlite3:3.34.1-3:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/sqlite3@3.34.1-3?arch=amd64&distro=debian-11",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "os:debian@11",
+            "type": "operating-system",
+            "name": "debian",
+            "version": "11",
+            "description": "Debian GNU/Linux 11 (bullseye)",
+            "swid": {
+              "tagId": "debian",
+              "name": "debian",
+              "version": "11"
+            },
+            "properties": [
+              {
+                "name": "syft:distro:extendedSupport",
+                "value": "false"
+              },
+              {
+                "name": "syft:distro:id",
+                "value": "debian"
+              },
+              {
+                "name": "syft:distro:prettyName",
+                "value": "Debian GNU/Linux 11 (bullseye)"
+              },
+              {
+                "name": "syft:distro:versionCodename",
+                "value": "bullseye"
+              },
+              {
+                "name": "syft:distro:versionID",
+                "value": "11"
+              }
+            ]
+          },
+          {
+            "bom-ref": "3e140e9b56072de1",
+            "type": "file",
+            "name": "/var/lib/dpkg/status",
+            "hashes": [
+              {
+                "alg": "SHA-1",
+                "content": "660ededc881318b768b53f34557610178dae3fe0"
+              },
+              {
+                "alg": "SHA-256",
+                "content": "c2e1643f1c65d14e68fdc6ddee73e0f0aa99886f056b53a8b2108559a38e2c9d"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "filename": "05_DEV-005_hemodialysis_hd500.bin",
+      "device_id": "DEV-005",
+      "device_name": "血液透析機 (Hemodialysis HD-500)",
+      "sbom": {
+        "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.5",
+        "serialNumber": "urn:uuid:fa446abe-e9eb-49c2-a26d-e567347bf67c",
+        "version": 1,
+        "metadata": {
+          "timestamp": "2026-11-27T21:06:56+08:00",
+          "tools": {
+            "components": [
+              {
+                "type": "application",
+                "author": "anchore",
+                "name": "syft",
+                "version": "1.57.2"
+              }
+            ]
+          },
+          "component": {
+            "bom-ref": "4d2096f2721c2cb2",
+            "type": "file",
+            "name": "/mnt/f/iot-med-risk/firmware_jobs/3a6681c89e5d/item_05/extracted/_05_DEV-005_hemodialysis_hd500.bin.extracted/_DEV-005_rootfs.tar.extracted"
+          }
+        },
+        "components": [
+          {
+            "bom-ref": "pkg:deb/debian/dropbear-bin@2019.78-1?arch=amd64&distro=debian-10&package-id=23cd6ef627998a06",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "dropbear-bin",
+            "version": "2019.78-1",
+            "cpe": "cpe:2.3:a:dropbear-bin:dropbear-bin:2019.78-1:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/dropbear-bin@2019.78-1?arch=amd64&distro=debian-10",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dropbear-bin:dropbear_bin:2019.78-1:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dropbear_bin:dropbear-bin:2019.78-1:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dropbear_bin:dropbear_bin:2019.78-1:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dropbear:dropbear-bin:2019.78-1:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dropbear:dropbear_bin:2019.78-1:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "pkg:deb/debian/libexpat1@2.2.6-2%2Bdeb10u1?arch=amd64&distro=debian-10&package-id=20b170c91153c536",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "libexpat1",
+            "version": "2.2.6-2+deb10u1",
+            "cpe": "cpe:2.3:a:libexpat1:libexpat1:2.2.6-2\\+deb10u1:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/libexpat1@2.2.6-2%2Bdeb10u1?arch=amd64&distro=debian-10",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "os:debian@10",
+            "type": "operating-system",
+            "name": "debian",
+            "version": "10",
+            "description": "Debian GNU/Linux 10 (buster)",
+            "swid": {
+              "tagId": "debian",
+              "name": "debian",
+              "version": "10"
+            },
+            "properties": [
+              {
+                "name": "syft:distro:extendedSupport",
+                "value": "false"
+              },
+              {
+                "name": "syft:distro:id",
+                "value": "debian"
+              },
+              {
+                "name": "syft:distro:prettyName",
+                "value": "Debian GNU/Linux 10 (buster)"
+              },
+              {
+                "name": "syft:distro:versionCodename",
+                "value": "buster"
+              },
+              {
+                "name": "syft:distro:versionID",
+                "value": "10"
+              }
+            ]
+          },
+          {
+            "bom-ref": "3e140e9b56072de1",
+            "type": "file",
+            "name": "/var/lib/dpkg/status",
+            "hashes": [
+              {
+                "alg": "SHA-1",
+                "content": "7f085728c8ad8b0894ef786a8d10e26dd9f652e0"
+              },
+              {
+                "alg": "SHA-256",
+                "content": "7ff15ed001848ca8c57c95b9040b7180917e0b1f51808ac926d99ecb21571b86"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "filename": "06_DEV-006_patient_monitor_m8.bin",
+      "device_id": "DEV-006",
+      "device_name": "多參數生理監視器 (Patient Monitor M8)",
+      "sbom": {
+        "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.5",
+        "serialNumber": "urn:uuid:1185b207-0771-452b-9eba-b4fb201bdc04",
+        "version": 1,
+        "metadata": {
+          "timestamp": "2026-11-27T21:07:00+08:00",
+          "tools": {
+            "components": [
+              {
+                "type": "application",
+                "author": "anchore",
+                "name": "syft",
+                "version": "1.57.2"
+              }
+            ]
+          },
+          "component": {
+            "bom-ref": "a601ef5aa04e3a45",
+            "type": "file",
+            "name": "/mnt/f/iot-med-risk/firmware_jobs/3a6681c89e5d/item_06/extracted/_06_DEV-006_patient_monitor_m8.bin.extracted/_DEV-006_rootfs.tar.extracted"
+          }
+        },
+        "components": [
+          {
+            "bom-ref": "pkg:deb/debian/curl@7.74.0-1.3?arch=amd64&distro=debian-11&package-id=99b1e9f793432e52",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "curl",
+            "version": "7.74.0-1.3",
+            "cpe": "cpe:2.3:a:curl:curl:7.74.0-1.3:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/curl@7.74.0-1.3?arch=amd64&distro=debian-11",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "pkg:deb/debian/libcurl4@7.74.0-1.3?arch=amd64&distro=debian-11&package-id=4e222cac57e60e16",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "libcurl4",
+            "version": "7.74.0-1.3",
+            "cpe": "cpe:2.3:a:libcurl4:libcurl4:7.74.0-1.3:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/libcurl4@7.74.0-1.3?arch=amd64&distro=debian-11",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "os:debian@11",
+            "type": "operating-system",
+            "name": "debian",
+            "version": "11",
+            "description": "Debian GNU/Linux 11 (bullseye)",
+            "swid": {
+              "tagId": "debian",
+              "name": "debian",
+              "version": "11"
+            },
+            "properties": [
+              {
+                "name": "syft:distro:extendedSupport",
+                "value": "false"
+              },
+              {
+                "name": "syft:distro:id",
+                "value": "debian"
+              },
+              {
+                "name": "syft:distro:prettyName",
+                "value": "Debian GNU/Linux 11 (bullseye)"
+              },
+              {
+                "name": "syft:distro:versionCodename",
+                "value": "bullseye"
+              },
+              {
+                "name": "syft:distro:versionID",
+                "value": "11"
+              }
+            ]
+          },
+          {
+            "bom-ref": "3e140e9b56072de1",
+            "type": "file",
+            "name": "/var/lib/dpkg/status",
+            "hashes": [
+              {
+                "alg": "SHA-1",
+                "content": "2b1adb36d5127c6e5aac01cf183867416fcd0b19"
+              },
+              {
+                "alg": "SHA-256",
+                "content": "cc6987f69a11e5e96d51b576e48cd07510d7c90cd7f30e058d3f985ba18ef784"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "filename": "07_DEV-007_lab_analyzer_c4.bin",
+      "device_id": "DEV-007",
+      "device_name": "臨床生化檢驗分析儀 (Lab Analyzer C4)",
+      "sbom": {
+        "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.5",
+        "serialNumber": "urn:uuid:1e517ee7-231a-4a88-bcca-5a595e30feae",
+        "version": 1,
+        "metadata": {
+          "timestamp": "2026-11-27T21:07:04+08:00",
+          "tools": {
+            "components": [
+              {
+                "type": "application",
+                "author": "anchore",
+                "name": "syft",
+                "version": "1.57.2"
+              }
+            ]
+          },
+          "component": {
+            "bom-ref": "03946d14f1dd6431",
+            "type": "file",
+            "name": "/mnt/f/iot-med-risk/firmware_jobs/3a6681c89e5d/item_07/extracted/_07_DEV-007_lab_analyzer_c4.bin.extracted/_DEV-007_rootfs.tar.extracted"
+          }
+        },
+        "components": [
+          {
+            "bom-ref": "pkg:deb/debian/libxml2@2.9.10%2Bdfsg-6.7?arch=amd64&distro=debian-11&package-id=b2cbe2c8dd8df594",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "libxml2",
+            "version": "2.9.10+dfsg-6.7",
+            "cpe": "cpe:2.3:a:libxml2:libxml2:2.9.10\\+dfsg-6.7:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/libxml2@2.9.10%2Bdfsg-6.7?arch=amd64&distro=debian-11",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "pkg:deb/debian/openssl@1.1.1m-0%2Bdeb11u1?arch=amd64&distro=debian-11&package-id=1608ffdc2f0b1766",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "openssl",
+            "version": "1.1.1m-0+deb11u1",
+            "cpe": "cpe:2.3:a:openssl:openssl:1.1.1m-0\\+deb11u1:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/openssl@1.1.1m-0%2Bdeb11u1?arch=amd64&distro=debian-11",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "os:debian@11",
+            "type": "operating-system",
+            "name": "debian",
+            "version": "11",
+            "description": "Debian GNU/Linux 11 (bullseye)",
+            "swid": {
+              "tagId": "debian",
+              "name": "debian",
+              "version": "11"
+            },
+            "properties": [
+              {
+                "name": "syft:distro:extendedSupport",
+                "value": "false"
+              },
+              {
+                "name": "syft:distro:id",
+                "value": "debian"
+              },
+              {
+                "name": "syft:distro:prettyName",
+                "value": "Debian GNU/Linux 11 (bullseye)"
+              },
+              {
+                "name": "syft:distro:versionCodename",
+                "value": "bullseye"
+              },
+              {
+                "name": "syft:distro:versionID",
+                "value": "11"
+              }
+            ]
+          },
+          {
+            "bom-ref": "3e140e9b56072de1",
+            "type": "file",
+            "name": "/var/lib/dpkg/status",
+            "hashes": [
+              {
+                "alg": "SHA-1",
+                "content": "94f213f0587fbe9d74b98bb02a3e3c9c5c8abf5c"
+              },
+              {
+                "alg": "SHA-256",
+                "content": "a01729c02e1c91a3787016860dc9b00229f496344d1dd5ca727c7e56c1f9c101"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "filename": "08_DEV-008_nursing_cart_gw.bin",
+      "device_id": "DEV-008",
+      "device_name": "行動護理車無線閘道器 (Nursing Cart GW)",
+      "sbom": {
+        "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.5",
+        "serialNumber": "urn:uuid:f4231c77-4b40-422e-a4ef-b5a3cd180687",
+        "version": 1,
+        "metadata": {
+          "timestamp": "2026-11-27T21:07:08+08:00",
+          "tools": {
+            "components": [
+              {
+                "type": "application",
+                "author": "anchore",
+                "name": "syft",
+                "version": "1.57.2"
+              }
+            ]
+          },
+          "component": {
+            "bom-ref": "a8cbdea421d9c16f",
+            "type": "file",
+            "name": "/mnt/f/iot-med-risk/firmware_jobs/3a6681c89e5d/item_08/extracted/_08_DEV-008_nursing_cart_gw.bin.extracted/_DEV-008_rootfs.tar.extracted"
+          }
+        },
+        "components": [
+          {
+            "bom-ref": "pkg:deb/debian/bash@5.0-4?arch=amd64&distro=debian-10&package-id=2bb682cbb1b9fe9c",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "bash",
+            "version": "5.0-4",
+            "cpe": "cpe:2.3:a:bash:bash:5.0-4:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/bash@5.0-4?arch=amd64&distro=debian-10",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "pkg:deb/debian/dnsmasq-base@2.80-1?arch=amd64&distro=debian-10&package-id=1f12ad275c5ba982",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "dnsmasq-base",
+            "version": "2.80-1",
+            "cpe": "cpe:2.3:a:dnsmasq-base:dnsmasq-base:2.80-1:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/dnsmasq-base@2.80-1?arch=amd64&distro=debian-10",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dnsmasq-base:dnsmasq_base:2.80-1:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dnsmasq_base:dnsmasq-base:2.80-1:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dnsmasq_base:dnsmasq_base:2.80-1:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dnsmasq:dnsmasq-base:2.80-1:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:cpe23",
+                "value": "cpe:2.3:a:dnsmasq:dnsmasq_base:2.80-1:*:*:*:*:*:*:*"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "os:debian@10",
+            "type": "operating-system",
+            "name": "debian",
+            "version": "10",
+            "description": "Debian GNU/Linux 10 (buster)",
+            "swid": {
+              "tagId": "debian",
+              "name": "debian",
+              "version": "10"
+            },
+            "properties": [
+              {
+                "name": "syft:distro:extendedSupport",
+                "value": "false"
+              },
+              {
+                "name": "syft:distro:id",
+                "value": "debian"
+              },
+              {
+                "name": "syft:distro:prettyName",
+                "value": "Debian GNU/Linux 10 (buster)"
+              },
+              {
+                "name": "syft:distro:versionCodename",
+                "value": "buster"
+              },
+              {
+                "name": "syft:distro:versionID",
+                "value": "10"
+              }
+            ]
+          },
+          {
+            "bom-ref": "3e140e9b56072de1",
+            "type": "file",
+            "name": "/var/lib/dpkg/status",
+            "hashes": [
+              {
+                "alg": "SHA-1",
+                "content": "95aa87325fde91fb876e8b99316ed92c91ad8eae"
+              },
+              {
+                "alg": "SHA-256",
+                "content": "612a597d6a6f403ca51f7f261b477673f3d9784eb8891cffc33d9e0bad2484d2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "filename": "09_DEV-009_ward_sensor_t2.bin",
+      "device_id": "DEV-009",
+      "device_name": "病房環境溫濕度感測器 (Ward Sensor T2)",
+      "sbom": {
+        "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.5",
+        "serialNumber": "urn:uuid:10688969-bc38-4c13-bc15-73ad357135c5",
+        "version": 1,
+        "metadata": {
+          "timestamp": "2026-11-27T21:07:11+08:00",
+          "tools": {
+            "components": [
+              {
+                "type": "application",
+                "author": "anchore",
+                "name": "syft",
+                "version": "1.57.2"
+              }
+            ]
+          },
+          "component": {
+            "bom-ref": "ef6df9eaa30f3c19",
+            "type": "file",
+            "name": "/mnt/f/iot-med-risk/firmware_jobs/3a6681c89e5d/item_09/extracted/_09_DEV-009_ward_sensor_t2.bin.extracted/_DEV-009_rootfs.tar.extracted"
+          }
+        },
+        "components": [
+          {
+            "bom-ref": "pkg:deb/debian/busybox@1%3A1.30.1-6?arch=amd64&distro=debian-11&package-id=46ab8d8b77154ad8",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "busybox",
+            "version": "1:1.30.1-6",
+            "cpe": "cpe:2.3:a:busybox:busybox:1\\:1.30.1-6:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/busybox@1%3A1.30.1-6?arch=amd64&distro=debian-11",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "os:debian@11",
+            "type": "operating-system",
+            "name": "debian",
+            "version": "11",
+            "description": "Debian GNU/Linux 11 (bullseye)",
+            "swid": {
+              "tagId": "debian",
+              "name": "debian",
+              "version": "11"
+            },
+            "properties": [
+              {
+                "name": "syft:distro:extendedSupport",
+                "value": "false"
+              },
+              {
+                "name": "syft:distro:id",
+                "value": "debian"
+              },
+              {
+                "name": "syft:distro:prettyName",
+                "value": "Debian GNU/Linux 11 (bullseye)"
+              },
+              {
+                "name": "syft:distro:versionCodename",
+                "value": "bullseye"
+              },
+              {
+                "name": "syft:distro:versionID",
+                "value": "11"
+              }
+            ]
+          },
+          {
+            "bom-ref": "3e140e9b56072de1",
+            "type": "file",
+            "name": "/var/lib/dpkg/status",
+            "hashes": [
+              {
+                "alg": "SHA-1",
+                "content": "1c7a3c3059785437d5646d5cfc3472026fff15d6"
+              },
+              {
+                "alg": "SHA-256",
+                "content": "93496a4691dd48ff4ff163f9e36fa14c395a9966676bf6d9e002564248986eba"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "filename": "10_DEV-010_ecg_monitor_e3_patched.bin",
+      "device_id": "DEV-010",
+      "device_name": "急診室心電圖機 (ECG Monitor E3 - 已修補)",
+      "sbom": {
+        "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.5",
+        "serialNumber": "urn:uuid:227f0fb2-ce08-4b0c-9902-6c51f0a0cfbe",
+        "version": 1,
+        "metadata": {
+          "timestamp": "2026-11-27T21:07:15+08:00",
+          "tools": {
+            "components": [
+              {
+                "type": "application",
+                "author": "anchore",
+                "name": "syft",
+                "version": "1.57.2"
+              }
+            ]
+          },
+          "component": {
+            "bom-ref": "ea2eda41b536cc6a",
+            "type": "file",
+            "name": "/mnt/f/iot-med-risk/firmware_jobs/3a6681c89e5d/item_10/extracted/_10_DEV-010_ecg_monitor_e3_patched.bin.extracted/_DEV-010_rootfs.tar.extracted"
+          }
+        },
+        "components": [
+          {
+            "bom-ref": "pkg:deb/debian/busybox@1%3A1.35.0-4%2Bb3?arch=amd64&distro=debian-12&package-id=e5ea37a7da00ce3c",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "busybox",
+            "version": "1:1.35.0-4+b3",
+            "cpe": "cpe:2.3:a:busybox:busybox:1\\:1.35.0-4\\+b3:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/busybox@1%3A1.35.0-4%2Bb3?arch=amd64&distro=debian-12",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "pkg:deb/debian/openssl@3.0.15-1~deb12u1?arch=amd64&distro=debian-12&package-id=352118b95ce6dfa2",
+            "type": "library",
+            "publisher": "Medical IoT Build <build@example.org>",
+            "name": "openssl",
+            "version": "3.0.15-1~deb12u1",
+            "cpe": "cpe:2.3:a:openssl:openssl:3.0.15-1\\~deb12u1:*:*:*:*:*:*:*",
+            "purl": "pkg:deb/debian/openssl@3.0.15-1~deb12u1?arch=amd64&distro=debian-12",
+            "properties": [
+              {
+                "name": "syft:package:foundBy",
+                "value": "dpkg-db-cataloger"
+              },
+              {
+                "name": "syft:package:type",
+                "value": "deb"
+              },
+              {
+                "name": "syft:package:metadataType",
+                "value": "dpkg-db-entry"
+              },
+              {
+                "name": "syft:location:0:path",
+                "value": "/var/lib/dpkg/status"
+              },
+              {
+                "name": "syft:metadata:installedSize",
+                "value": "1024"
+              }
+            ]
+          },
+          {
+            "bom-ref": "os:debian@12",
+            "type": "operating-system",
+            "name": "debian",
+            "version": "12",
+            "description": "Debian GNU/Linux 12 (bookworm)",
+            "swid": {
+              "tagId": "debian",
+              "name": "debian",
+              "version": "12"
+            },
+            "properties": [
+              {
+                "name": "syft:distro:extendedSupport",
+                "value": "false"
+              },
+              {
+                "name": "syft:distro:id",
+                "value": "debian"
+              },
+              {
+                "name": "syft:distro:prettyName",
+                "value": "Debian GNU/Linux 12 (bookworm)"
+              },
+              {
+                "name": "syft:distro:versionCodename",
+                "value": "bookworm"
+              },
+              {
+                "name": "syft:distro:versionID",
+                "value": "12"
+              }
+            ]
+          },
+          {
+            "bom-ref": "3e140e9b56072de1",
+            "type": "file",
+            "name": "/var/lib/dpkg/status",
+            "hashes": [
+              {
+                "alg": "SHA-1",
+                "content": "a3fc8cc784b9095678b480c4eb83769c4616c486"
+              },
+              {
+                "alg": "SHA-256",
+                "content": "f69b46b81841fbc139062289016adb14ec53575dc037dccf9b0339d91de3d88e"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

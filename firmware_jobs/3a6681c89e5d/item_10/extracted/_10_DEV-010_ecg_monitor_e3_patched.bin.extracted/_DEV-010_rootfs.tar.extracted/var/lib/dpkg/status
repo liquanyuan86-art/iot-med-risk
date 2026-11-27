@@ -1,0 +1,20 @@
+Package: openssl
+Status: install ok installed
+Priority: optional
+Section: utils
+Installed-Size: 1024
+Maintainer: Medical IoT Build <build@example.org>
+Architecture: amd64
+Version: 3.0.15-1~deb12u1
+Description: Secure Sockets Layer toolkit
+
+Package: busybox
+Status: install ok installed
+Priority: optional
+Section: utils
+Installed-Size: 1024
+Maintainer: Medical IoT Build <build@example.org>
+Architecture: amd64
+Version: 1:1.35.0-4+b3
+Description: Tiny utilities for small and embedded systems
+

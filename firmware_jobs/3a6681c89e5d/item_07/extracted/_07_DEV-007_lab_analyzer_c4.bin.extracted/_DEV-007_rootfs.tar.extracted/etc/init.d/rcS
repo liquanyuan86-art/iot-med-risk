@@ -1,0 +1,3 @@
+#!/bin/sh
+# Lab Analyzer C4 LIS Sync
+/opt/lab/lis_exporter

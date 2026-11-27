@@ -1,0 +1,20 @@
+Package: libcurl4
+Status: install ok installed
+Priority: optional
+Section: utils
+Installed-Size: 1024
+Maintainer: Medical IoT Build <build@example.org>
+Architecture: amd64
+Version: 7.74.0-1.3
+Description: easy-to-use client-side URL transfer library
+
+Package: curl
+Status: install ok installed
+Priority: optional
+Section: utils
+Installed-Size: 1024
+Maintainer: Medical IoT Build <build@example.org>
+Architecture: amd64
+Version: 7.74.0-1.3
+Description: command line tool for transferring data with URL syntax
+

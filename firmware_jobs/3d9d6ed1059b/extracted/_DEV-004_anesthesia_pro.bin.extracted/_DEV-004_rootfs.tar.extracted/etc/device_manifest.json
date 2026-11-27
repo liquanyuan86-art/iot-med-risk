@@ -1,0 +1,12 @@
+{
+  "device_id": "DEV-004",
+  "udi_di": "00884838012344",
+  "device_name": "手術室麻醉工作站 (Anesthesia Pro)",
+  "department": "手術室",
+  "network_exposure": "Isolated_AirGap",
+  "phi": 1,
+  "therapy": 1,
+  "life_support": 1,
+  "ota_capable": 0,
+  "is_patched": 0
+}

@@ -82,7 +82,6 @@ def calculate_clinical_score(record: dict[str, Any]) -> dict[str, Any]:
 
     severity = classify_severity(final_score)
 
-    # 預估採行補償性控制（改為 Isolated_AirGap）後的殘餘風險分數
     if is_patched == 1 or cvss_base <= 0.0:
         est_airgap_score = 0.0
     else:
@@ -179,21 +178,23 @@ def build_remediation_advice(item: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def evaluate_dataset(records: list[dict[str, Any]]) -> dict[str, Any]:
-    """對整批設備進行臨床加權運算並產出 KPI 摘要與排序明細。"""
+    """對整批設備／CVE 明細進行臨床加權運算並產出 KPI 摘要與排序明細。"""
     evaluated = [calculate_clinical_score(r) for r in records]
-    evaluated.sort(key=lambda x: (-x["clinical_score"], x["device_id"]))
+    evaluated.sort(key=lambda x: (-x["clinical_score"], x["device_id"], x["cve_id"]))
 
     counts = {"Critical": 0, "High": 0, "Medium": 0, "Low": 0, "None": 0}
     for item in evaluated:
         counts[item["severity_level"]] += 1
 
     total = len(evaluated)
+    unique_devices = len({x["device_id"] for x in evaluated})
     avg_score = half_up_1dp(sum(x["clinical_score"] for x in evaluated) / total) if total else 0.0
     high_risk_items = [x for x in evaluated if x["clinical_score"] >= 7.0]
 
     return {
         "summary": {
             "total_devices": total,
+            "unique_devices": unique_devices,
             "avg_score": avg_score,
             "counts": counts,
             "high_risk_total": len(high_risk_items),
@@ -206,35 +207,94 @@ def evaluate_dataset(records: list[dict[str, Any]]) -> dict[str, Any]:
 def diff_reports(report1: dict[str, Any], report2: dict[str, Any]) -> dict[str, Any]:
     """
     COMP-04 ReportDiffEngine
-    以 device_id 為主鍵一對一配對 Report #1 與 Report #2。
+    以 (device_id, cve_id) 精準配對 Report #1 與 Report #2，支援單台設備含多筆 CVE 明細。
+    若同 device_id 在 Report #2 中某筆 CVE 已消失，判定為「已改善（漏洞已消除 → 0.0）」。
     未修改時精準回傳 Delta Score = 0.0。
     """
-    map1 = {d["device_id"]: d for d in report1["devices"]}
-    map2 = {d["device_id"]: d for d in report2["devices"]}
+    map1 = {(d["device_id"], d["cve_id"]): d for d in report1["devices"]}
+    map2 = {(d["device_id"], d["cve_id"]): d for d in report2["devices"]}
+    dev_ids_1 = {d["device_id"] for d in report1["devices"]}
+    dev_ids_2 = {d["device_id"] for d in report2["devices"]}
 
-    all_ids = sorted(set(map1.keys()) | set(map2.keys()))
+    all_keys = sorted(set(map1.keys()) | set(map2.keys()))
     diffs: list[dict[str, Any]] = []
     improved = 0
     unchanged = 0
     worsened = 0
 
-    for dev_id in all_ids:
-        d1 = map1.get(dev_id)
-        d2 = map2.get(dev_id)
-        if not d1 or not d2:
-            diffs.append({
-                "device_id": dev_id,
-                "device_name": (d2 or d1)["device_name"],
-                "department": (d2 or d1)["department"],
-                "cve_id": (d2 or d1)["cve_id"],
-                "status": "僅出現於 Report #2" if d2 else "僅出現於 Report #1",
-                "score_before": d1["clinical_score"] if d1 else None,
-                "score_after": d2["clinical_score"] if d2 else None,
-                "delta_score": None,
-                "severity_before": d1["severity_level"] if d1 else "-",
-                "severity_after": d2["severity_level"] if d2 else "-",
-                "changed_fields": ["資產清單異動"],
-            })
+    for dev_id, cve_id in all_keys:
+        d1 = map1.get((dev_id, cve_id))
+        d2 = map2.get((dev_id, cve_id))
+
+        if d1 and not d2:
+            if dev_id in dev_ids_2:
+                # 同一台設備在 Report #2 仍存在，但該筆 CVE 已消除
+                delta = half_up_1dp(0.0 - d1["clinical_score"])
+                if delta < 0:
+                    improved += 1
+                    status = "已改善（漏洞已消除）"
+                else:
+                    unchanged += 1
+                    status = "無差異"
+                diffs.append({
+                    "device_id": dev_id,
+                    "device_name": d1["device_name"],
+                    "department": d1["department"],
+                    "cve_id": cve_id,
+                    "status": status,
+                    "score_before": d1["clinical_score"],
+                    "score_after": 0.0,
+                    "delta_score": delta,
+                    "severity_before": d1["severity_level"],
+                    "severity_after": "None",
+                    "changed_fields": ["韌體／套件升級，該 CVE 已從新報表消除"],
+                })
+            else:
+                diffs.append({
+                    "device_id": dev_id,
+                    "device_name": d1["device_name"],
+                    "department": d1["department"],
+                    "cve_id": cve_id,
+                    "status": "僅出現於 Report #1",
+                    "score_before": d1["clinical_score"],
+                    "score_after": None,
+                    "delta_score": None,
+                    "severity_before": d1["severity_level"],
+                    "severity_after": "-",
+                    "changed_fields": ["資產清單異動"],
+                })
+            continue
+
+        if d2 and not d1:
+            if dev_id in dev_ids_1 and d2["clinical_score"] > 0:
+                worsened += 1
+                diffs.append({
+                    "device_id": dev_id,
+                    "device_name": d2["device_name"],
+                    "department": d2["department"],
+                    "cve_id": cve_id,
+                    "status": "新增弱點",
+                    "score_before": 0.0,
+                    "score_after": d2["clinical_score"],
+                    "delta_score": d2["clinical_score"],
+                    "severity_before": "None",
+                    "severity_after": d2["severity_level"],
+                    "changed_fields": ["新掃描檢出此 CVE"],
+                })
+            else:
+                diffs.append({
+                    "device_id": dev_id,
+                    "device_name": d2["device_name"],
+                    "department": d2["department"],
+                    "cve_id": cve_id,
+                    "status": "僅出現於 Report #2",
+                    "score_before": None,
+                    "score_after": d2["clinical_score"],
+                    "delta_score": None,
+                    "severity_before": "-",
+                    "severity_after": d2["severity_level"],
+                    "changed_fields": ["資產清單異動"],
+                })
             continue
 
         delta = half_up_1dp(d2["clinical_score"] - d1["clinical_score"])
@@ -264,7 +324,7 @@ def diff_reports(report1: dict[str, Any], report2: dict[str, Any]) -> dict[str, 
             "device_id": dev_id,
             "device_name": d2["device_name"],
             "department": d2["department"],
-            "cve_id": d2["cve_id"],
+            "cve_id": cve_id,
             "status": status,
             "score_before": d1["clinical_score"],
             "score_after": d2["clinical_score"],
@@ -278,11 +338,11 @@ def diff_reports(report1: dict[str, Any], report2: dict[str, Any]) -> dict[str, 
     avg_after = report2["summary"]["avg_score"]
     avg_delta = half_up_1dp(avg_after - avg_before)
 
-    diffs.sort(key=lambda x: (x["delta_score"] if x["delta_score"] is not None else 999, x["device_id"]))
+    diffs.sort(key=lambda x: (x["delta_score"] if x["delta_score"] is not None else 999, x["device_id"], x["cve_id"]))
 
     return {
         "summary": {
-            "total_compared": len(all_ids),
+            "total_compared": len(all_keys),
             "improved_count": improved,
             "unchanged_count": unchanged,
             "worsened_count": worsened,

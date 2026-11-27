@@ -1,0 +1,4 @@
+a452504b79ee89f0fe37c0fd59b9768a1c64bee22e13766791b83bedb8f3234c  /mnt/f/iot-med-risk/poc_lab/logs/device_target.log
+e146ed976c9ba784e4775e1ec38564dfaef8404696cab5001bd7f01dc68bf1eb  /mnt/f/iot-med-risk/poc_lab/logs/nginx_access.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  /mnt/f/iot-med-risk/poc_lab/logs/nginx_error.log
+213729a509e20cf8f9495480024af4c2184e3fc4a49c02ce0ee62b8c211b91fc  /mnt/f/iot-med-risk/poc_lab/logs/nginx_waf_block.log

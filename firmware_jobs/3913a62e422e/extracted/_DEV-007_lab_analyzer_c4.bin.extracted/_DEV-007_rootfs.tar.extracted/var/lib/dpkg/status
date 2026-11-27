@@ -1,0 +1,20 @@
+Package: openssl
+Status: install ok installed
+Priority: optional
+Section: utils
+Installed-Size: 1024
+Maintainer: Medical IoT Build <build@example.org>
+Architecture: amd64
+Version: 1.1.1m-0+deb11u1
+Description: Secure Sockets Layer toolkit
+
+Package: libxml2
+Status: install ok installed
+Priority: optional
+Section: utils
+Installed-Size: 1024
+Maintainer: Medical IoT Build <build@example.org>
+Architecture: amd64
+Version: 2.9.10+dfsg-6.7
+Description: GNOME XML library
+

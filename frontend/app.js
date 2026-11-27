@@ -3,7 +3,7 @@ const state = {
   reports: { report_1: null, report_2: null },
   diff: null,
   chart: null,
-  simulatedFixes: {},
+  simulatedFixes: {}, // key: `${device_id}__${cve_id}`
 };
 
 function showToast(msg) {
@@ -29,7 +29,8 @@ async function refreshStatus() {
     const sub = el.querySelector(".queue-sub");
     if (meta) {
       dot.className = "dot dot-ready";
-      sub.textContent = `${meta.filename} · 均分 ${meta.summary.avg_score}`;
+      const u = meta.summary.unique_devices ?? meta.summary.total_devices;
+      sub.textContent = `${meta.filename} · ${u} 台 / 均分 ${meta.summary.avg_score}`;
     } else {
       dot.className = "dot dot-idle";
       sub.textContent = "尚未匯入";
@@ -55,7 +56,8 @@ function renderReport(report) {
   document.getElementById("btnExportSbom").classList.toggle("hidden", !report.has_sbom);
 
   const s = report.summary;
-  document.getElementById("kpiTotal").textContent = s.total_devices;
+  const uniqueDevs = s.unique_devices ?? s.total_devices;
+  document.getElementById("kpiTotal").textContent = `${uniqueDevs} 台 / ${s.total_devices} 筆`;
   document.getElementById("kpiCritical").textContent = s.counts.Critical;
   document.getElementById("kpiHigh").textContent = s.counts.High;
   document.getElementById("kpiAvg").textContent = s.avg_score.toFixed(1);
@@ -75,7 +77,7 @@ function renderChart(counts) {
       labels: ["Critical (9.0-10.0)", "High (7.0-8.9)", "Medium (4.0-6.9)", "Low (0.1-3.9)", "None (0.0)"],
       datasets: [
         {
-          label: "設備 / 弱點數量",
+          label: "CVE 明細數量",
           data: [counts.Critical, counts.High, counts.Medium, counts.Low, counts.None],
           backgroundColor: ["#dc2626", "#ea580c", "#d97706", "#16a34a", "#94a3b8"],
           borderRadius: 6,
@@ -104,7 +106,7 @@ function renderReportTable(devices) {
 
   const tbody = document.getElementById("reportTableBody");
   if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="10" class="empty-cell">查無符合條件的設備</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" class="empty-cell">查無符合條件的設備或弱點</td></tr>`;
     return;
   }
 
@@ -130,25 +132,34 @@ function renderReportTable(devices) {
 function renderRemediations(items) {
   const container = document.getElementById("remediationList");
   if (!items || !items.length) {
-    container.innerHTML = `<div class="card empty-cell">🎉 本份報表沒有 Critical 或 High（7.0 分以上）高風險設備！</div>`;
+    container.innerHTML = `<div class="card empty-cell">🎉 本份報表沒有 Critical 或 High（7.0 分以上）高風險弱點！</div>`;
     return;
   }
 
-  container.innerHTML = items
-    .map((d) => {
-      const r = d.remediation;
-      const fix = state.simulatedFixes[d.device_id] || "";
-      return `
+  // 為避免上百筆 CVE 造成畫面過長，頁面上預設顯示前 40 筆最高危卡片並註明總數
+  const shown = items.slice(0, 40);
+  const notice = items.length > 40
+    ? `<div class="banner-info">目前共有 <strong>${items.length}</strong> 筆高風險 CVE 明細，下方優先顯示最嚴重的 40 筆（完整明細可於報表頁匯出 CSV）。</div>`
+    : "";
+
+  container.innerHTML =
+    notice +
+    shown
+      .map((d) => {
+        const r = d.remediation;
+        const key = `${d.device_id}__${d.cve_id}`;
+        const fix = state.simulatedFixes[key] || "";
+        return `
       <div class="rem-card ${d.severity_level === "Critical" ? "is-critical" : ""}">
         <div class="rem-header">
           <div>
-            <strong>${d.device_name}</strong> (<code>${d.device_id}</code> · ${d.department})
+            <strong>${d.device_name}</strong> (<code>${d.device_id}</code> · ${d.department} · <code>${d.cve_id}</code>)
             <span class="badge badge-${d.severity_level}">${d.severity_level} ${d.clinical_score.toFixed(1)}</span>
           </div>
           <div class="actions">
             <label style="font-size:13px;">
               模擬處置：
-              <select class="select-input sim-select" data-id="${d.device_id}">
+              <select class="select-input sim-select" data-key="${key}">
                 <option value="" ${fix === "" ? "selected" : ""}>維持原狀</option>
                 <option value="airgap" ${fix === "airgap" ? "selected" : ""}>改為 Isolated_AirGap（預估 → ${r.estimated_airgap_score.toFixed(1)}）</option>
                 <option value="patch" ${fix === "patch" ? "selected" : ""}>標記完全修補 Patched（預估 → 0.0）</option>
@@ -169,14 +180,14 @@ function renderRemediations(items) {
           <div>隔離預估降幅：<strong>${r.estimated_airgap_delta.toFixed(1)}</strong> ｜ 修補預估降幅：<strong>${r.estimated_patched_delta.toFixed(1)}</strong></div>
         </div>
       </div>`;
-    })
-    .join("");
+      })
+      .join("");
 
   container.querySelectorAll(".sim-select").forEach((sel) => {
     sel.addEventListener("change", (e) => {
-      const id = e.target.dataset.id;
-      if (e.target.value) state.simulatedFixes[id] = e.target.value;
-      else delete state.simulatedFixes[id];
+      const key = e.target.dataset.key;
+      if (e.target.value) state.simulatedFixes[key] = e.target.value;
+      else delete state.simulatedFixes[key];
     });
   });
 }
@@ -226,7 +237,8 @@ async function handleUploadResponse(payload) {
     showToast(`已存入 ${payload.report.slot_label}，並自動完成前後報告比對！`);
     switchTab("diff");
   } else {
-    showToast(`已存入 ${payload.report.slot_label}（共 ${payload.report.summary.total_devices} 筆紀錄）`);
+    const u = payload.report.summary.unique_devices ?? payload.report.summary.total_devices;
+    showToast(`已存入 ${payload.report.slot_label}（共 ${u} 台設備、${payload.report.summary.total_devices} 筆 CVE 明細）`);
     switchTab("report");
   }
 }
@@ -261,10 +273,15 @@ async function pollFirmwareJob(jobId) {
   }, 1200);
 }
 
-async function uploadFile(file) {
+async function uploadFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+
   const slot = document.querySelector('input[name="slotMode"]:checked').value;
   const fd = new FormData();
-  fd.append("file", file);
+  for (const f of files) {
+    fd.append("files", f);
+  }
   fd.append("slot", slot);
   fd.append("device_name", document.getElementById("fwDeviceName").value.trim() || "醫療 IoT 韌體設備");
   fd.append("department", document.getElementById("fwDepartment").value.trim() || "ICU 加護病房");
@@ -281,7 +298,7 @@ async function uploadFile(file) {
     return;
   }
   if (data.is_async && data.job_id) {
-    showToast(`已開始非同步拆解 ${file.name}（Binwalk → Syft → Grype）`);
+    showToast(`已開始非同步拆解 ${files.length} 顆韌體檔（Binwalk → Syft → Grype）`);
     pollFirmwareJob(data.job_id);
     return;
   }
@@ -306,13 +323,16 @@ document.querySelectorAll(".tab").forEach((btn) =>
 const dropzone = document.getElementById("dropzone");
 const fileInput = document.getElementById("fileInput");
 document.getElementById("btnPickFile").addEventListener("click", () => fileInput.click());
-fileInput.addEventListener("change", (e) => e.target.files[0] && uploadFile(e.target.files[0]));
+fileInput.addEventListener("change", (e) => {
+  if (e.target.files.length) uploadFiles(e.target.files);
+  e.target.value = "";
+});
 dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
 dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
 dropzone.addEventListener("drop", (e) => {
   e.preventDefault();
   dropzone.classList.remove("dragover");
-  if (e.dataTransfer.files[0]) uploadFile(e.dataTransfer.files[0]);
+  if (e.dataTransfer.files.length) uploadFiles(e.dataTransfer.files);
 });
 
 document.getElementById("btnLoadBefore").addEventListener("click", async () => {
@@ -377,7 +397,8 @@ document.getElementById("btnExportSimulated").addEventListener("click", () => {
   ];
   const rows = report.devices.map((d) => {
     const copy = { ...d };
-    const fix = state.simulatedFixes[d.device_id];
+    const key = `${d.device_id}__${d.cve_id}`;
+    const fix = state.simulatedFixes[key];
     if (fix === "airgap") copy.network_exposure = "Isolated_AirGap";
     if (fix === "patch") copy.is_patched = 1;
     return copy;

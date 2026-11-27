@@ -1,0 +1,20 @@
+Package: dropbear-bin
+Status: install ok installed
+Priority: optional
+Section: utils
+Installed-Size: 1024
+Maintainer: Medical IoT Build <build@example.org>
+Architecture: amd64
+Version: 2019.78-1
+Description: lightweight SSH2 server and client
+
+Package: libexpat1
+Status: install ok installed
+Priority: optional
+Section: utils
+Installed-Size: 1024
+Maintainer: Medical IoT Build <build@example.org>
+Architecture: amd64
+Version: 2.2.6-2+deb10u1
+Description: XML parsing C library - runtime library
+

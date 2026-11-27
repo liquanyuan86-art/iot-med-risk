@@ -1,0 +1,4 @@
+#!/bin/sh
+# Infusion Pump S2 Init
+/usr/sbin/dropbear -p 22
+/opt/pump/dose_daemon --hl7-port 2575

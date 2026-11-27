@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.ai_advisor import generate_ai_comparison, generate_ai_remediation
-from backend.firmware_pipeline import FIRMWARE_JOBS, execute_firmware_pipeline
+from backend.firmware_pipeline import FIRMWARE_JOBS, execute_firmware_batch_pipeline
 from backend.risk_engine import REQUIRED_FIELDS, diff_reports, evaluate_dataset
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -23,7 +23,7 @@ SAMPLE_DIR = BASE_DIR / "sample_data"
 WORK_DIR = BASE_DIR / "firmware_jobs"
 WORK_DIR.mkdir(exist_ok=True)
 
-app = FastAPI(title="IoT 醫療設備資安風險評估系統 API", version="1.1.0")
+app = FastAPI(title="IoT 醫療設備資安風險評估系統 API", version="1.2.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -145,9 +145,9 @@ def get_status() -> dict[str, Any]:
 
 
 @app.post("/api/v1/ingest/upload")
-async def upload_file(
+async def upload_files(
     background_tasks: BackgroundTasks,
-    file: UploadFile = File(...),
+    files: list[UploadFile] = File(...),
     slot: str = Form("auto"),
     device_name: str = Form("醫療 IoT 韌體設備"),
     department: str = Form("ICU 加護病房"),
@@ -157,37 +157,39 @@ async def upload_file(
     life_support: int = Form(1),
     ota_capable: int = Form(0),
 ) -> dict[str, Any]:
-    raw = await file.read()
-    name = file.filename or "uploaded.csv"
-    lower = name.lower()
+    if not files:
+        raise HTTPException(status_code=400, detail="請至少選擇一個檔案上傳。")
 
-    if lower.endswith(".csv"):
-        records = parse_csv_bytes(raw)
-        return store_report(records, name, slot=slot)
-    if lower.endswith(".json"):
-        records = parse_json_bytes(raw)
-        return store_report(records, name, slot=slot)
-    if lower.endswith(".bin"):
-        if len(raw) > 100 * 1024 * 1024:
-            raise HTTPException(status_code=400, detail="單一 .bin 韌體映像檔上限為 100 MB。")
+    names = [f.filename or "uploaded" for f in files]
+    lowers = [n.lower() for n in names]
+
+    # 若全部為 .bin 韌體檔（單顆或多顆批次上傳）
+    if all(n.endswith(".bin") for n in lowers):
         job_id = uuid.uuid4().hex[:12]
         job_dir = WORK_DIR / job_id
         job_dir.mkdir(parents=True, exist_ok=True)
-        bin_path = job_dir / Path(name).name
-        bin_path.write_bytes(raw)
+        bin_paths: list[Path] = []
+        for idx, uf in enumerate(files, start=1):
+            raw = await uf.read()
+            if len(raw) > 100 * 1024 * 1024:
+                raise HTTPException(status_code=400, detail=f"{uf.filename} 超過單檔 100 MB 上限。")
+            safe_name = f"{idx:02d}_{Path(uf.filename or f'fw_{idx}.bin').name}"
+            p = job_dir / safe_name
+            p.write_bytes(raw)
+            bin_paths.append(p)
 
         FIRMWARE_JOBS[job_id] = {
             "job_id": job_id,
-            "filename": Path(name).name,
+            "filename": names[0] if len(names) == 1 else f"批次韌體 ({len(names)} 顆 .bin)",
             "status": "queued",
             "progress": 5,
-            "stage": "已接收韌體檔，排程進入 Binwalk 拆解管線...",
+            "stage": f"已接收 {len(bin_paths)} 顆韌體檔，排程進入 Binwalk 批次拆解管線...",
             "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "result": None,
             "error": None,
         }
         device_meta = {
-            "device_id": f"FW-{job_id[:4].upper()}",
+            "device_id": "",
             "device_name": device_name,
             "department": department,
             "network_exposure": network_exposure,
@@ -196,11 +198,11 @@ async def upload_file(
             "life_support": life_support,
             "ota_capable": ota_capable,
         }
-        log_audit("FIRMWARE_JOB_START", f"{name} (job={job_id})")
+        log_audit("FIRMWARE_BATCH_START", f"{len(bin_paths)} 顆 .bin (job={job_id})")
         background_tasks.add_task(
-            execute_firmware_pipeline,
+            execute_firmware_batch_pipeline,
             job_id,
-            bin_path,
+            bin_paths,
             job_dir,
             device_meta,
             slot,
@@ -208,7 +210,20 @@ async def upload_file(
         )
         return {"is_async": True, "job_id": job_id, "job": FIRMWARE_JOBS[job_id]}
 
-    raise HTTPException(status_code=400, detail="僅支援 .csv、.json 設備清單或 .bin 韌體映像檔。")
+    # 單檔或多檔 CSV / JSON 合併匯入
+    if all(n.endswith(".csv") or n.endswith(".json") for n in lowers):
+        all_records: list[dict[str, Any]] = []
+        for uf in files:
+            raw = await uf.read()
+            fname = (uf.filename or "").lower()
+            if fname.endswith(".csv"):
+                all_records.extend(parse_csv_bytes(raw))
+            else:
+                all_records.extend(parse_json_bytes(raw))
+        display_name = names[0] if len(names) == 1 else f"批次清單 ({len(names)} 檔)"
+        return store_report(all_records, display_name, slot=slot)
+
+    raise HTTPException(status_code=400, detail="請勿混搭 .bin 與 .csv/.json；一次批次請選擇同類型檔案。")
 
 
 @app.get("/api/v1/ingest/jobs/{job_id}")

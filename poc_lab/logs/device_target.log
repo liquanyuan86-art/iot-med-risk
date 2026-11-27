@@ -1,0 +1,4 @@
+[2026-11-27 13:31:58] [TARGET 127.0.0.1:9001] GET /status -> HTTP 200 | 正常臨床狀態心跳查詢
+[2026-11-27 13:31:58] [TARGET 127.0.0.1:9001] GET /api/admin/config -> HTTP 200 | WARNING: 未經認證存取設備敏感組態端點！
+[2026-11-27 13:31:58] [TARGET 127.0.0.1:9001] POST /api/admin/config -> HTTP 200 | CRITICAL ALERT: 未授權修改給藥上限 50 -> 250 ml/hr！
+[2026-11-27 15:52:46] [TARGET 127.0.0.1:9001] GET /status -> HTTP 200 | 正常臨床狀態心跳查詢

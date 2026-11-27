@@ -1,0 +1,3 @@
+#!/bin/sh
+# DICOM PACS Gateway
+/usr/bin/orthanc /etc/orthanc/orthanc.json --dicom-port 11112

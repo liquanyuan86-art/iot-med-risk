@@ -1,0 +1,4 @@
+#!/bin/sh
+# Hemodialysis HD-500 Init
+/usr/sbin/dropbear -p 22
+/opt/hd500/dialysis_sync

@@ -67,9 +67,9 @@
       <!-- 分頁 1：資料與韌體匯入 -->
       <section id="tab-ingest" class="tab-panel active">
         <div class="card">
-          <h2>批次設備清單 / 韌體映像檔匯入</h2>
+          <h2>批次設備清單 / 多份韌體映像檔匯入</h2>
           <p class="desc">
-            支援 <code>.csv</code> / <code>.json</code> 設備清單，以及 <code>.bin</code> 醫療設備韌體檔（後端自動呼叫 WSL2 的 <strong>Binwalk → Syft → Grype</strong> 產出 CycloneDX v1.5 SBOM 並比對 NVD / KEV 漏洞）。
+            支援 <code>.csv</code> / <code>.json</code> 設備清單，並支援<strong>一次選取或拖曳多份 <code>.bin</code> 韌體檔</strong>（自動讀取每顆韌體內的 <code>device_manifest.json</code> 保留真實設備 ID 與名稱，透過 WSL2 的 <strong>Binwalk → Syft → Grype</strong> 產出完整 CVE 明細與 CycloneDX SBOM）。
           </p>
 
           <div class="slot-selector">
@@ -79,12 +79,12 @@
           </div>
 
           <details class="fw-meta-box">
-            <summary>⚙️ 上傳 <code>.bin</code> 韌體時的臨床部署屬性設定（選填，預設為 ICU 內網生命維持設備）</summary>
+            <summary>⚙️ 無 <code>device_manifest.json</code> 的 <code>.bin</code> 預設臨床屬性設定（有 manifest 時會自動以韌體內設定為主）</summary>
             <div class="fw-meta-grid">
-              <label>設備名稱
+              <label>預設設備名稱
                 <input type="text" id="fwDeviceName" class="text-input" value="醫療 IoT 韌體設備" />
               </label>
-              <label>部署科室
+              <label>預設部署科室
                 <input type="text" id="fwDepartment" class="text-input" value="ICU 加護病房" />
               </label>
               <label>網路暴露情境（E）
@@ -105,16 +105,16 @@
 
           <div id="dropzone" class="dropzone">
             <div class="drop-icon">📂</div>
-            <p class="drop-title">將 CSV、JSON 或 .bin 韌體檔拖曳到此處，或點擊選擇檔案</p>
-            <p class="drop-sub">CSV/JSON 必填：device_id, device_name, cve_id, cvss_base, network_exposure ｜ .bin 上限 100 MB</p>
-            <input type="file" id="fileInput" accept=".csv,.json,.bin" hidden />
-            <button id="btnPickFile" class="btn btn-primary" type="button">選擇檔案上傳</button>
+            <p class="drop-title">將單檔或「多份 .bin 韌體檔」拖曳到此處，或點擊批次選取</p>
+            <p class="drop-sub">支援多選 .bin 批次拆解合併報表 ｜ 或上傳 .csv / .json 設備清單（單檔上限 100 MB）</p>
+            <input type="file" id="fileInput" accept=".csv,.json,.bin" multiple hidden />
+            <button id="btnPickFile" class="btn btn-primary" type="button">選擇檔案（可多選 .bin）</button>
           </div>
 
           <!-- 韌體非同步拆解即時進度條 -->
           <div id="fwProgressBox" class="progress-box hidden">
             <div class="progress-head">
-              <strong id="fwProgressTitle">正在執行韌體拆解管線...</strong>
+              <strong id="fwProgressTitle">正在執行批次韌體拆解管線...</strong>
               <span id="fwProgressPct">0%</span>
             </div>
             <div class="progress-track">
@@ -151,7 +151,7 @@
 
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-label">評估設備 / 弱點總數</div>
+            <div class="kpi-label">設備台數 / CVE 明細總筆數</div>
             <div class="kpi-value" id="kpiTotal">-</div>
           </div>
           <div class="kpi-card kpi-critical">
@@ -216,7 +216,7 @@
         <div class="panel-header">
           <div>
             <h2>高風險設備具體修改建議（7.0 分以上）</h2>
-            <p class="muted">系統自動篩選 Critical 與 High 設備，提供三段式處方、預估降分與 Gemini AI 優先行動方案。</p>
+            <p class="muted">系統自動篩選 Critical 與 High 弱點明細，提供三段式處方、預估降分與 Gemini AI 優先行動方案。</p>
           </div>
           <div class="actions">
             <button id="btnAiRemediate" class="btn btn-primary">✨ 產生 Gemini AI 改善策略</button>
@@ -242,7 +242,7 @@
         <div class="panel-header">
           <div>
             <h2>同份資料前後報告差異比對（Report #1 vs. Report #2）</h2>
-            <p class="muted">以 <code>device_id</code> 一對一配對，精準呈現修補前後設定變更、Delta Score 與 AI 改善審查總結。</p>
+            <p class="muted">以 <code>(device_id, cve_id)</code> 精準配對，呈現修補前後設定變更、已消除漏洞、Delta Score 與 AI 改善審查總結。</p>
           </div>
           <div class="actions">
             <button id="btnAiCompare" class="btn btn-primary">✨ 產生 Gemini AI 比對審查</button>
@@ -251,20 +251,20 @@
         </div>
 
         <div id="diffIdenticalBanner" class="banner-info hidden">
-          ℹ️ 兩份檔案完全一致：<strong>無差異（0 台變動，平均 Delta Score = 0.0）</strong>
+          ℹ️ 兩份檔案完全一致：<strong>無差異（0 筆變動，平均 Delta Score = 0.0）</strong>
         </div>
 
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-label">比對設備總數</div>
+            <div class="kpi-label">比對弱點總筆數</div>
             <div class="kpi-value" id="diffTotal">-</div>
           </div>
           <div class="kpi-card kpi-good">
-            <div class="kpi-label">已改善台數</div>
+            <div class="kpi-label">已改善筆數</div>
             <div class="kpi-value" id="diffImproved">-</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">無差異台數</div>
+            <div class="kpi-label">無差異筆數</div>
             <div class="kpi-value" id="diffUnchanged">-</div>
           </div>
           <div class="kpi-card">

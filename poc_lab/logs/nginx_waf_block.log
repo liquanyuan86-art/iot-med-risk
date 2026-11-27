@@ -1,0 +1,2 @@
+[27/Nov/2026:15:52:46 +0800] [WAF] 127.0.0.1 "GET /api/admin/config HTTP/1.1" status=403
+[27/Nov/2026:15:52:46 +0800] [WAF] 127.0.0.1 "POST /api/admin/config HTTP/1.1" status=403

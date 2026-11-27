@@ -1,0 +1,12 @@
+{
+  "device_id": "DEV-007",
+  "udi_di": "00884838012347",
+  "device_name": "臨床生化檢驗分析儀 (Lab Analyzer C4)",
+  "department": "臨床檢驗科",
+  "network_exposure": "Hospital_VLAN",
+  "phi": 1,
+  "therapy": 0,
+  "life_support": 0,
+  "ota_capable": 1,
+  "is_patched": 0
+}
